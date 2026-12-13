@@ -1,68 +1,77 @@
-// sw.js — KapásPont offline Service Worker
-const KILL = false;
-const VERSION = 'kp-sw-v19-canonical-catch-model-v8';
-const RUNTIME = 'kp-runtime-' + VERSION;
-const SHELL = 'kp-shell-' + VERSION;
-const PRECACHE = ['./', './index.html'];
-
-self.addEventListener('install', e => {
-  if (KILL) { self.skipWaiting(); return; }
-  e.waitUntil(
-    caches.open(SHELL)
-      .then(c => Promise.allSettled(PRECACHE.map(u => c.add(u))))
-      .then(() => self.skipWaiting())
-  );
+const CACHE = 'kp-naplo-20261213-1';
+const FILES = [
+  "./index.html",
+  "./manifest.webmanifest",
+  "./assets/icon.svg",
+  "./assets/kp-mod-bait-photo-fix.css",
+  "./assets/v1-image-manager-v18.css",
+  "./assets/kp-premium-ui.css",
+  "./assets/kp-mod-labels-uniform.css",
+  "./assets/kp-mod-theme.js",
+  "./assets/kp-mod-brand.js",
+  "./assets/v1-image-manager-v18.js",
+  "./assets/kp-v27-durable-image-archive.js",
+  "./assets/kp-mod-photo-idb.js",
+  "./assets/kp-mod-sync.js",
+  "./assets/kp-mod-github-restore-button-fix.js",
+  "./assets/kp-mod-mobile-layout-center-fix.js",
+  "./assets/kp-mod-fish.js",
+  "./assets/kp-mod-fish-images.js",
+  "./assets/kp-mod-ui.js",
+  "./assets/kp-mod-session.js",
+  "./assets/kp-mod-catches-canonical.js",
+  "./assets/kp-mod-spotfinder.js",
+  "./assets/kp-mod-spotfinder-photo-backup.js",
+  "./assets/kp-mod-spotfinder-nav.js",
+  "./assets/kp-mod-spotfinder-map-nav-button.js",
+  "./assets/kp-mod-spotfinder-nav-pagehide.js",
+  "./assets/kp-mod-mobile-modal-scroll-fix.js",
+  "./assets/kp-mod-bait-form-scroll-fix.js",
+  "./assets/kp-mod-bait-form-image-upload-fix.js",
+  "./assets/kp-mod-catch-bait-combo.js",
+  "./assets/tilalom.json",
+  "./assets/kp-mod-fish-detail-scroll-fix.js",
+  "./assets/kp-mod-self-test.js",
+  "./assets/kp-mod-settings-simple.js",
+  "./assets/kp-mod-session-restore.js",
+  "./assets/kp-mod-resize-image-fix.js",
+  "./assets/kp-mod-setup-scroll-gear-select-fix.js",
+  "./assets/kp-mod-statistics-modern.js",
+  "./assets/kp-mod-statistics-modern-only.js",
+  "./assets/kp-mod-statistics-form-fix.js",
+  "./assets/kp-mod-gear-modern.js",
+  "./assets/kp-mod-baits-modern.js",
+  "./assets/kp-mod-home-modern.js",
+  "./assets/kp-mod-home-layout-fix.js",
+  "./assets/kp-mod-fish-auto-image.js",
+  "./assets/kp-mod-journal-weather-fix.js",
+  "./assets/kp-mod-journal-open-date-fix.js",
+  "./assets/kp-mod-places-modern.js",
+  "./assets/kp-mod-places-actions-fix.js",
+  "./assets/kp-mod-places-actions-fix-v2.js",
+  "./assets/kp-mod-map-modern-v3.js",
+  "./assets/kp-mod-map-navigation-fix.js",
+  "./assets/kp-mod-settings-modern.js",
+  "./assets/kp-mod-stability-v2.js",
+  "./assets/kp-mod-extra-six.js"
+];
+const paths = new Set(FILES.map(path => new URL(path,self.registration.scope).href));
+self.addEventListener('install',event=>{
+  event.waitUntil(caches.open(CACHE).then(cache =>
+    cache.addAll(FILES.map(path=>new Request(path,{cache:'reload'})))));
 });
-
-self.addEventListener('activate', e => {
-  e.waitUntil((async () => {
-    if (KILL) {
-      const keys = await caches.keys();
-      await Promise.all(keys.filter(k => k.startsWith('kp-')).map(k => caches.delete(k)));
-      await self.registration.unregister();
-      const cs = await self.clients.matchAll();
-      cs.forEach(c => { try { c.navigate(c.url); } catch (_) {} });
-      return;
-    }
-    const keys = await caches.keys();
-    await Promise.all(
-      keys.filter(k => k.startsWith('kp-') && k.indexOf(VERSION) === -1)
-          .map(k => caches.delete(k))
-    );
-    await self.clients.claim();
-    const cs = await self.clients.matchAll();
-    cs.forEach(c => { try { c.navigate(c.url); } catch (_) {} });
-  })());
+self.addEventListener('activate',event=>{
+  event.waitUntil(caches.keys().then(keys=>Promise.all(keys
+    .filter(key=>key!==CACHE && /^kp-(naplo-|(?:shell|runtime)-kp-sw-)/.test(key))
+    .map(key=>caches.delete(key)))));
 });
-
-self.addEventListener('fetch', e => {
-  if (KILL) return;
-  const req = e.request;
-  if (req.method !== 'GET') return;
-
-  const url = new URL(req.url);
-
-  e.respondWith((async () => {
-    try {
-      const fresh = await fetch(req, { cache: 'no-store' });
-      try {
-        const sameOrigin = url.origin === self.location.origin;
-        const isRaw = url.hostname === 'raw.githubusercontent.com';
-        if ((sameOrigin || isRaw) && fresh.ok) {
-          const copy = fresh.clone();
-          const cache = await caches.open(RUNTIME);
-          cache.put(req, copy);
-        }
-      } catch (_) {}
-      return fresh;
-    } catch (err) {
-      const cached = await caches.match(req);
-      if (cached) return cached;
-      if (req.mode === 'navigate') {
-        const idx = await caches.match('./index.html') || await caches.match('./');
-        if (idx) return idx;
-      }
-      throw err;
-    }
-  })());
+self.addEventListener('fetch',event=>{
+  const req=event.request;
+  if(req.method!=='GET')return;
+  const url=new URL(req.url);
+  if(req.mode==='navigate' && url.origin+url.pathname===self.registration.scope)url.pathname+='index.html';
+  url.search='';
+  if(!paths.has(url.href))return;
+  event.respondWith(caches.open(CACHE).then(async cache=>
+    (await cache.match(url.href)) || fetch(req)));
 });

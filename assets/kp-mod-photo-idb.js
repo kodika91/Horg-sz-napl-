@@ -70,7 +70,7 @@ function openIdb(){
     }catch(e){dbg('ERR','IndexedDB open kivétel',{error:String(e&&e.message||e)});rej(e);}
   });
 }
-function idbSet(key,val){return openIdb().then(db=>new Promise((res,rej)=>{const tx=db.transaction(IDB_STORE,'readwrite');tx.objectStore(IDB_STORE).put(val,key);tx.oncomplete=()=>{dbg('INFO','IDB kép mentve',{key:key,valueKB:kb(strLen(val))});res();};tx.onerror=()=>{dbg('WARN','IDB kép mentési hiba',{key:key,error:String(tx.error&&tx.error.message||tx.error)});rej(tx.error);};}));}
+function idbSet(key,val){return openIdb().then(db=>new Promise((res,rej)=>{const tx=db.transaction(IDB_STORE,'readwrite');tx.objectStore(IDB_STORE).put(val,key);tx.oncomplete=()=>{dbg('INFO','IDB kép mentve',{key:key,valueKB:kb(strLen(val))});res();};tx.onabort=tx.onerror=()=>{dbg('WARN','IDB kép mentési hiba',{key:key,error:String(tx.error&&tx.error.message||tx.error)});rej(tx.error);};}));}
 function idbGetAll(){return openIdb().then(db=>new Promise((res,rej)=>{const tx=db.transaction(IDB_STORE,'readonly');const out={};const req=tx.objectStore(IDB_STORE).openCursor();req.onsuccess=e=>{const cur=e.target.result;if(cur){out[cur.key]=cur.value;cur.continue();}else res(out);};req.onerror=()=>rej(req.error);}));}
 
 function stripHeavyStaticImages(target){
@@ -83,6 +83,26 @@ function stripHeavyStaticImages(target){
   return target;
 }
 
+const pending=new Set();
+const failed=new Map();
+function persistPhoto(value,oldKey){
+  if(oldKey && _cache[oldKey]===value && !failed.has(oldKey))return oldKey;
+  // A visszaállítás előtti biztonsági másolat is hivatkozhat a régi kulcsra.
+  const key=genKey();
+  _cache[key]=value;
+  const task=idbSet(key,value).catch(error=>{
+    failed.set(key,error);
+    toast('A fotó mentése sikertelen. Ne zárd be a naplót, készíts teljes exportot!');
+    dbg('ERR','Fotó mentési hiba',{key,error:String(error)});
+  }).finally(()=>pending.delete(task));
+  pending.add(task);
+  return key;
+}
+window.kpPhotosReady=async function(){
+  await ready;
+  await Promise.all([...pending]);
+  if(failed.size)throw new Error('Van mentetlen fotó. Készíts teljes exportot, mielőtt bezárod a naplót.');
+};
 function extractAllDataImages(orig,slim,path,stats,seen){
   if(!orig||!slim)return;
   if(!seen)seen=new WeakSet();
@@ -93,11 +113,9 @@ function extractAllDataImages(orig,slim,path,stats,seen){
   if(Array.isArray(orig)&&Array.isArray(slim)){
     for(let i=0;i<orig.length;i++){
       if(isB64(orig[i])){
-        const key=genKey();
-        _cache[key]=orig[i];
+        const key=persistPhoto(orig[i]);
         slim[i]=makeMarker(key);
         stats.count++;stats.chars+=orig[i].length;
-        idbSet(key,orig[i]).catch(e=>dbg('WARN','IDB async mentési hiba',{path:path+'['+i+']',key:key,error:String(e&&e.message||e)}));
       }else extractAllDataImages(orig[i],slim[i],path+'['+i+']',stats,seen);
     }
     return;
@@ -108,9 +126,8 @@ function extractAllDataImages(orig,slim,path,stats,seen){
       const v=orig[k];
       if(isB64(v)){
         const existingKey=orig.photoIdbKey&&k==='photo'?orig.photoIdbKey:null;
-        const key=existingKey||genKey();
-        if(k==='photo'&&!orig.photoIdbKey)orig.photoIdbKey=key;
-        _cache[key]=v;
+        const key=persistPhoto(v,existingKey);
+        if(k==='photo')orig.photoIdbKey=key;
         if(k==='photo'){
           slim.photoIdbKey=key;
           delete slim.photo;
@@ -118,7 +135,6 @@ function extractAllDataImages(orig,slim,path,stats,seen){
           slim[k]=makeMarker(key);
         }
         stats.count++;stats.chars+=v.length;
-        idbSet(key,v).catch(e=>dbg('WARN','IDB async mentési hiba',{path:path+'.'+k,key:key,error:String(e&&e.message||e)}));
       }else{
         extractAllDataImages(v,slim[k],path+'.'+k,stats,seen);
       }
@@ -187,7 +203,7 @@ function installIntercepts(){
   }
 }
 
-function cleanupExistingLocalStorageDb(){
+async function cleanupExistingLocalStorageDb(){
   try{
     const key=dbKey();
     const raw=localStorage.getItem(key);
@@ -199,6 +215,8 @@ function cleanupExistingLocalStorageDb(){
     const slimJson=JSON.stringify(slim||{});
     dbg('INFO','cleanup setItem előtt',{key:key,slimKB:kb(strLen(slimJson)),slim:jsonInfo(slim)});
     try{
+      await window.kpPhotosReady();
+      if(localStorage.getItem(key)!==raw)return;
       localStorage.setItem(key,slimJson);
       dbg('INFO','cleanup setItem OK',{key:key});
       toast('Telefonos tárhely javítva: a képek IndexedDB-be kerültek.');
@@ -209,7 +227,8 @@ function cleanupExistingLocalStorageDb(){
   }catch(e){dbg('ERR','localStorage cleanup hiba',{error:String(e&&e.message||e),name:e&&e.name});}
 }
 
-loadCache().then(()=>{installIntercepts();cleanupExistingLocalStorageDb();setTimeout(rerender,150);});
+const ready=loadCache();
+ready.then(()=>{installIntercepts();cleanupExistingLocalStorageDb();setTimeout(rerender,150);});
 setTimeout(installIntercepts,400);
 setTimeout(installIntercepts,1200);
 setTimeout(()=>{installIntercepts();cleanupExistingLocalStorageDb();},3000);
