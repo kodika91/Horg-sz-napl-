@@ -124,3 +124,94 @@ body .page.active button.kpl-quick.active,body .page.active :is(.kpl-quick,.kpst
 #page-new-session .trip-start{width:100%;min-height:50px;margin:0 0 18px;font-size:17px}
 #page-sessions .kpj-quick button.active{border:1px solid var(--accent);color:var(--accent)}
 @media(max-width:900px){.lake-filters{grid-column:1/-1;margin-bottom:0}.page.active :is(.kpj,.kpl,.kpst){grid-template-columns:minmax(0,1fr)!important;gap:14px!important}.lake-filters[open] .kpj-left{display:block!important}}
+
+/* Vízparti Napló – közös mobilnézet */
+.lake-still *,.lake-still *:before,.lake-still *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+.page.active h1{font-size:clamp(25px,5vw,32px)!important;margin:4px 0 14px!important}
+.lake-switch,.lake-tiles,.lake-setting,.lake-step,.lake-catch{display:flex;align-items:center;gap:8px}
+.lake-switch{overflow:auto;padding-bottom:4px;margin:12px 0}
+.lake-switch button,.lake-tiles button,.lake-setting,.lake-step button,.lake-catch{background:var(--panel);border:1px solid var(--stroke);border-radius:12px;min-height:44px;color:#f5f8ff;font-size:14px;font-family:inherit;font-weight:650;padding:10px;cursor:pointer}
+.lake-switch button{flex:1;white-space:nowrap}
+html body .page.active .lake-switch button.active{background:var(--accent)!important;color:var(--lake)!important;border-color:transparent!important}
+.lake-wide{width:100%;margin:12px 0;min-height:48px;justify-content:center}
+.lake-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:12px 0}
+.lake-tiles button{display:grid;gap:6px;min-height:90px;font-size:15px}
+.lake-tiles button.active{border-color:var(--accent);background:#203553}
+.lake-tiles button:last-child:nth-child(odd),#page-extra-six .kp-card{grid-column:1/-1}
+.lake-tiles i,.lake-setting i,.lake-catch i{font-size:24px;color:var(--accent)!important}
+.lake-setting{width:100%;border-width:0 0 1px;border-radius:0;text-align:left;gap:14px;min-height:58px;font-size:15px}
+.lake-setting input{margin-left:auto;accent-color:var(--accent);width:22px;height:22px}
+#page-extra-six [hidden],#page-spotfinder .kpl-map-wrap[hidden],#page-export .spotfinder-mobile-entry{display:none!important}
+#page-spotfinder #kpl-map{height:100%!important;background:#152845}
+#page-spotfinder .kpl-map-wrap{height:clamp(235px,34vh,410px)!important;isolation:isolate}
+#page-spotfinder .kpl-map-ctrl{z-index:600}
+#page-spotfinder .leaflet-control-attribution,#page-spotfinder .leaflet-control-attribution a{background:#10233a;color:white!important}
+#page-sessions .kpj-trip{width:100%;display:grid!important;grid-template-columns:clamp(70px,22%,140px) minmax(0,1fr) auto!important;gap:12px!important;text-align:left;align-items:center;padding:9px!important;border-radius:16px;cursor:pointer}
+#page-sessions .kpj-trip>*{grid-area:auto!important;display:block!important;position:static!important}
+#page-sessions .kpj-trip img{width:100%!important;height:86px!important;object-fit:cover;border-radius:10px}
+#page-sessions .kpj-trip h3{margin:4px 0;font-size:17px;overflow-wrap:anywhere}
+#page-sessions .kpj-trip strong{color:#ffb071!important;font-size:14px}
+#page-sessions .kpj-trip :is(small,span){font-size:12px;color:var(--fog)}
+#page-session-detail .detail-hero{background:linear-gradient(0deg,#0b1427ec,#0b142744),url(alkony.webp) center 60%/cover!important;border-radius:18px;padding:18px}
+#page-session-detail .detail-hero-top{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+#page-session-detail .detail-title-main{color:white!important;text-shadow:0 2px 6px black;font-size:26px}
+#page-session-detail .detail-mode-sub{display:none}
+#page-session-detail .detail-live-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#page-session-detail .detail-live-actions button:is(:first-child,:last-child){grid-column:1/-1}
+.lake-catch{width:100%;text-align:left;border-width:0 0 1px;border-radius:0;padding:10px 0;flex-wrap:wrap}
+.lake-catch span{margin-left:auto}
+.lake-step button{min-width:42px;font-size:18px}
+.lake-step input{min-width:0;text-align:center}
+#data-modal .event-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#data-modal .event-form-grid .form-group:has(.lake-step){grid-column:1/-1}
+.lake-bars{display:flex;height:136px;gap:2%;margin:34px 0 32px;border-bottom:1px solid var(--stroke);background:repeating-linear-gradient(0deg,transparent 0 33px,#ffffff15 33px 34px)}
+.lake-bars>div{flex:1;display:flex;align-items:end;position:relative;min-width:0}
+.lake-bars i{display:block;width:100%;border-radius:5px 5px 0 0;background:linear-gradient(#ffb65c,#fc7622);position:relative}
+.lake-bars span,.lake-bars b{position:absolute;top:105%;left:50%;transform:translateX(-50%);white-space:nowrap;font:500 clamp(9px,2.4vw,12px) system-ui}
+.lake-bars b{top:-18px}
+#page-stats .kpst-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+#page-stats .kpst-rank .bar i{background:var(--accent)!important}
+#page-stats .kpst-kpi i{color:var(--accent)!important;background:#ff913e14!important}
+#page-fish .kpfish-card :is(.kpfish-line,.kpfish-rules,.kpfish-personal),#page-fish .kpfish-hero p{display:none!important}
+#page-fish .kpfish-body{padding:14px!important}
+#page-fish .kpfish-head h3{font-size:20px!important}
+#page-gear .kpgm-card{display:grid!important;grid-template-columns:56px minmax(0,1fr)!important;gap:8px!important;padding:12px!important}
+#page-gear .kpgm-card-actions{grid-column:1/-1;justify-content:flex-end}
+#page-gear .kpgm-thumb{width:54px!important;height:54px!important}
+#page-gear .kpgm-card-actions button,#page-baits .kpbm-card-actions button{min-width:40px;min-height:40px}
+#page-baits .kpbm-card-actions button:first-child{display:none}
+@media(max-width:650px){
+ #page-baits .kpbm-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+ #page-baits .kpbm-img{height:120px!important;aspect-ratio:auto!important}
+ #page-baits .kpbm-body{padding:10px!important}
+ #page-baits .kpbm-name{font-size:16px!important;overflow-wrap:anywhere}
+ #page-baits .kpbm-noimg span{display:none}
+ #page-baits .kpbm-card-actions{flex-wrap:wrap}
+ #page-baits .kpbm-stats{grid-template-columns:1fr 1fr!important}
+ #page-locations .loc-card{padding:10px;gap:8px}
+ #page-locations .loc-info{min-width:0;overflow-wrap:anywhere}
+ #page-locations .loc-meta{display:flex;flex-wrap:wrap}
+ #page-new-session .card{padding:13px!important}
+ #page-new-session .form-group{margin-bottom:6px!important}
+ #page-new-session .form-row{gap:8px!important;margin-bottom:6px!important}
+ #page-stats .kpst-kpi i{display:none}
+}
+#page-settings .setting-name,#page-settings .setting-sub,#page-locations .loc-name,#page-locations .loc-meta span{color:#e0e9fa!important}
+#page-locations .loc-card{background:var(--panel)!important;border-color:var(--stroke)!important}
+#page-fish .kpfish-mark{display:flex!important;width:auto!important;height:64px!important;align-items:center;gap:6px;border-radius:12px!important;background:none!important}
+#page-fish .kpfish-mark img{width:clamp(74px,26vw,128px);height:auto;max-height:68px;object-fit:contain;border-radius:9px}
+#page-baits .kpbm-noimg,#page-baits .kpbm-img{background:#102039!important;color:#c5d6e8!important;cursor:pointer}
+#page-baits .kpbm-noimg :is(b,i){color:#c5d6e8!important;font-size:13px;text-align:center}
+#page-baits .kpbm-star{background:#15253b!important;color:var(--accent)!important}
+.lake-map-warning{position:absolute;top:10px;left:8px;right:60px;background:#102039;color:white;padding:8px;border-radius:10px;z-index:500}
+html body #data-modal.show,html body .modal-backdrop.show{z-index:5000!important}
+html body #data-modal .modal-head,html body #data-modal .modal-head .icon-btn,html body #page-session-detail .detail-meta .tag{background:#13243d!important;color:#eff4ff!important;border-color:#354962!important}
+html body #data-modal .modal-head .icon-btn{width:42px;height:42px}
+html body #page-export :is(.storage-title,.storage-desc,.io-title,.io-desc,.github-mobile-entry-title,.github-mobile-entry-desc,.storage-foot,.storage-overview p,.storage-overview small){color:#e1ebff!important}
+html body #page-export .version-badge{display:none!important}
+html body #page-export .github-mobile-entry{display:none!important}
+html body #page-session-detail .detail-title-main{font-family:inherit!important}
+@media(min-width:380px){
+ html body #data-modal #modal-body .event-form-grid:has(.lake-step){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #data-modal .event-form-grid .form-group:has(.fish-select){grid-column:1/-1}
+}

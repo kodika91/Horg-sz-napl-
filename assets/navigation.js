@@ -1,4 +1,5 @@
 (()=>{
+  if(window.L)L.Icon.Default.imagePath='assets/';
   const menu=document.querySelector('#lake-menu');
   const pages=[
     ['new-session','circle-plus','Új túra'],['map','map','Térkép'],
@@ -11,6 +12,17 @@
     ['Horgászat',pages.slice(0,3)],['Gyűjtemény',pages.slice(3,7)],['Rendszer',pages.slice(7)]
   ].map(([heading,items])=>'<h3>'+heading+'</h3>'+items.map(([id,icon,label])=>
     '<button data-go="'+id+'"><i class="ti ti-'+icon+'"></i>'+label+'<i class="ti ti-chevron-right"></i></button>').join('')).join('');
+  const motion=document.querySelector('#lake-motion'),meteo=document.querySelector('#lake-meteo');
+  motion.checked=localStorage.getItem('lake-motion')==='off';
+  meteo.checked=localStorage.getItem('lake-meteo')!=='off';
+  const applyMotion=()=>document.body.classList.toggle('lake-still',motion.checked);
+  applyMotion();
+  motion.onchange=()=>{applyMotion();localStorage.setItem('lake-motion',motion.checked?'off':'on')};
+  meteo.onchange=()=>localStorage.setItem('lake-meteo',meteo.checked?'on':'off');
+  document.querySelectorAll('#lake-loc-filter button').forEach(button=>button.onclick=()=>{
+    document.querySelector('#lake-loc-filter .active').classList.remove('active');
+    button.classList.add('active');renderLocations();
+  });
   const trip=document.querySelector('#page-new-session');
   trip.querySelectorAll('.card').forEach((card,index)=>{
     const label=card.querySelector('.section-label');

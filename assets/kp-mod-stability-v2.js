@@ -109,9 +109,9 @@ function fishChips(f,b){
 }
 function fishCard(f){
   var b=banState(f), h=habitatText(f), bait=baitText(f), ps=personalStats(f);
-  return '<article class="kpfish-card" onclick="kpModernFishOpen(\''+esc(f.id)+'\')">'+
+  return '<article class="kpfish-card" tabindex="0" role="button" onkeydown="if(event.key===&quot;Enter&quot;||event.key===&quot; &quot;){event.preventDefault();this.click()}" onclick="kpModernFishOpen(\''+esc(f.id)+'\')">'+
     '<div class="kpfish-body">'+
-      '<div class="kpfish-head"><div><h3>'+esc(f.name)+'</h3><em>'+esc(f.latin||'')+'</em></div><div class="kpfish-mark">🐟</div></div>'+
+      '<div class="kpfish-head"><div><h3>'+esc(f.name)+'</h3><em>'+esc(f.latin||'')+'</em></div><div class="kpfish-mark">'+(f.img?'<img loading="lazy" src="'+esc(f.img)+'" alt="" onerror="this.remove()">':'')+'<i class="ti ti-chevron-right"></i></div></div>'+
       '<div class="kpfish-tags">'+fishChips(f,b)+'</div>'+
       '<div class="kpfish-rules"><div><b>'+esc(minText(f))+'</b><span>Min. méret</span></div><div><b>'+esc(quotaText(f))+'</b><span>Napi kvóta</span></div><div><b>'+esc(banDateText(f).split(' · ')[0])+'</b><span>Tilalom</span></div></div>'+
       '<div class="kpfish-line">'+(h?'<div><strong>Élőhely:</strong> '+esc(shortText(h,74))+'</div>':'')+(bait?'<div><strong>Ajánlott:</strong> '+esc(shortText(bait,74))+'</div>':'')+'</div>'+

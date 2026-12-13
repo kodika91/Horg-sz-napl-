@@ -81,6 +81,37 @@ with sync_playwright() as pw:
     }""")
     assert trip()['catchCount']==6 and trip()['totalWeight']==13
     print('Trip, zero temperature, equal catches, editing and quick catch OK')
+    p.click('#lake-tabs [data-go="stats"]')
+    assert p.locator('#lake-record').inner_text().endswith('2,50 kg'),p.locator('#lake-record').inner_text()
+    assert p.locator('.lake-bars i').count()==12
+    assert p.locator('.lake-bars b').nth(6).inner_text()=='6'
+    p.select_option('#kpst-metric','weight')
+    assert p.locator('.lake-bars b').nth(6).inner_text()=='13,0'
+    p.click('#lake-tabs [data-go="spotfinder"]')
+    p.click('[data-view="list"]')
+    assert not p.locator('#kpl-map').is_visible()
+    p.click('[data-view="map"]')
+    assert p.locator('#kpl-map.leaflet-container').is_visible()
+    for page,selector in [('gear','#kpgm-search'),('baits','#kpbm-search'),('locations','#lake-loc-search')]:
+        ev('id=>showPage(id)',page)
+        p.wait_for_timeout(350)
+        p.locator(selector).press_sequentially('abc')
+        assert p.locator(selector).input_value()=='abc'
+    ev('kpExtraSix.show()')
+    p.click('.lake-tiles button:visible >> text=Túraterv',timeout=3000)
+    assert p.locator('#padd').is_visible()
+    p.click('#lake-tabs [data-go="sessions"]')
+    p.click('.lake-switch [data-fast="closed"]')
+    assert not p.locator('.kpj-trip').count()
+    p.click('.lake-switch [data-fast="active"]')
+    assert p.locator('.kpj-trip').count()==1
+    p.click('.kpj-trip')
+    assert p.locator('.lake-catch').count()==3
+    p.locator('.lake-catch').first.click()
+    p.click('#data-modal .lake-step button:last-child')
+    assert int(p.locator('#ec-count').input_value())>1
+    ev('closeDataModal()')
+    print('Record, monthly totals, map, filters, trip details and stepper OK')
     photo='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw=='
     ev('async value=>{let d=getDB();d.sessions[0].catches[0].photo=value;saveDB(d);await kpPhotosReady()}',photo)
     assert ev('localStorage.getItem(DB_KEY).includes("data:image")')==False

@@ -77,7 +77,7 @@ function simplify(){
   const sc=scope();
   qsa('#kp-simple-settings-panel').slice(1).forEach(x=>x.remove());
   let p=qs('#kp-simple-settings-panel',sc)||qs('#kp-simple-settings-panel');
-  if(!p){p=panel();sc.insertBefore(p,sc.firstChild)}
+  if(!p){p=panel();qs('#lake-connection',sc).append(p)}
   hideNoise(sc);
   const im=qs('#v18-image-manager');if(im)im.style.display='block';
 }

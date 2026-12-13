@@ -1,5 +1,6 @@
-const CACHE = 'kp-naplo-20261213-3';
+const CACHE = 'kp-naplo-20261213-4';
 const FILES = [
+  "./assets/marker-icon.png","./assets/marker-icon-2x.png","./assets/marker-shadow.png","./assets/leaflet.css","./assets/leaflet.js",
   "./index.html",
   "./manifest.webmanifest",
 "./assets/jel.svg","./assets/alkony.css","./assets/navigation.js","./assets/alkony.webp","./assets/ikon.css","./assets/naplo.woff",

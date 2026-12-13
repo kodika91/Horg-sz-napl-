@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/ikon.css">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="assets/leaflet.css">
 <style>
 /* ── DESIGN TOKENS ───────────────────────────────────────────── */
 :root {
@@ -2775,7 +2775,7 @@ textarea.form-input,
       </div>
 
       <!-- ══ ÚJ HORGÁSZAT ═════════════════════════════════════ -->
-      <div class="page" id="page-new-session">
+      <div class="page" id="page-new-session"><h1>Új túra</h1>
         <div class="two-col" style="align-items:start">
           <div>
             <div class="card" style="margin-bottom:14px">
@@ -3010,18 +3010,12 @@ textarea.form-input,
       </div>
 
       <!-- ══ HELYSZÍNEK ═══════════════════════════════════════ -->
-      <div class="page" id="page-locations">
+      <div class="page" id="page-locations"><h1>Helyszínek</h1>
         <div style="display:flex;gap:10px;margin-bottom:16px">
-          <div class="search-wrap" style="flex:1;margin-bottom:0"><i class="ti ti-search"></i><input class="search-input" placeholder="Helyszín keresése…"></div>
+          <div class="search-wrap" style="flex:1;margin-bottom:0"><i class="ti ti-search"></i><input class="search-input" id="lake-loc-search" oninput="renderLocations()" placeholder="Helyszín keresése…"></div>
           <button class="btn-primary" onclick="openLocationForm()"><i class="ti ti-plus"></i> Új hely</button>
         </div>
-        <div class="filter-tabs">
-          <div class="ftab active"><i class="ti ti-star"></i> Kedvencek</div>
-          <div class="ftab"><i class="ti ti-waves"></i> Tavak</div>
-          <div class="ftab"><i class="ti ti-ripple"></i> Folyók</div>
-          <div class="ftab"><i class="ti ti-minus"></i> Csatornák</div>
-        </div>
-        <div id="locations-list"></div>
+        <div class="lake-switch" id="lake-loc-filter"><button class="active" data-type="">Mind</button><button data-type="fav">Kedvencek</button><button data-type="Tó">Tavak</button><button data-type="Folyó">Folyók</button><button data-type="Csatorna">Csatornák</button></div><div id="locations-list"></div>
       </div>
 
 
@@ -3313,8 +3307,12 @@ textarea.form-input,
 
       <!-- ══ EXPORT / IMPORT ══════════════════════════════════ -->
       <div class="page" id="page-export">
-
-        
+        <h1>Adatkezelés</h1>
+        <div class="card"><h3>Helyi adatok</h3>
+          <div class="lake-tiles"><button onclick="exportFullBackup()"><i class="ti ti-download"></i>Teljes mentés</button><button onclick="document.getElementById('imp-file').click()"><i class="ti ti-upload"></i>JSON betöltése</button></div>
+          <button class="btn-secondary lake-wide" onclick="exportCSV()">CSV letöltése</button>
+          <button class="btn-primary lake-wide" data-go="github-sync">GitHub-mentés és visszaállítás</button>
+        </div>
         <div class="spotfinder-mobile-entry card">
           <div class="github-mobile-entry-title"><i class="ti ti-map-search"></i> Helykereső</div>
           <div class="github-mobile-entry-desc">Gyors GPS-pont mentés vadvízi bejáráshoz: helynév, koordináta, megjegyzés és több fotó.</div>
@@ -3459,35 +3457,20 @@ textarea.form-input,
 
       <!-- ══ BEÁLLÍTÁSOK ═══════════════════════════════════════ -->
       <div class="page" id="page-settings">
-        <div class="two-col" style="align-items:start">
-          <div class="card">
-            <div class="section-label">Alkalmazás beállítások</div>
-            <div class="setting-row">
-              <div class="setting-icon" style="background:var(--water-bg);color:var(--water)"><i class="ti ti-wifi-off"></i></div>
-              <div class="setting-info"><div class="setting-name">Offline mód</div><div class="setting-sub">Internet nélkül is használható</div></div>
-              <div class="toggle on" onclick="this.classList.toggle('on')"></div>
-            </div>
-            <div class="setting-row">
-              <div class="setting-icon" style="background:var(--moss-bg);color:var(--moss)"><i class="ti ti-current-location"></i></div>
-              <div class="setting-info"><div class="setting-name">GPS engedély</div><div class="setting-sub">Helyadatok rögzítéséhez szükséges</div></div>
-              <div class="toggle on" onclick="this.classList.toggle('on')"></div>
-            </div>
-            <div class="setting-row">
-              <div class="setting-icon" style="background:var(--earth-bg);color:var(--earth)"><i class="ti ti-bell"></i></div>
-              <div class="setting-info"><div class="setting-name">Értesítések</div><div class="setting-sub">Tilalmi idő emlékeztetők</div></div>
-              <div class="toggle on" onclick="this.classList.toggle('on')"></div>
-            </div>
-            <div class="setting-row">
-              <div class="setting-icon" style="background:rgba(122,82,48,0.1);color:var(--bark)"><i class="ti ti-ruler"></i></div>
-              <div class="setting-info"><div class="setting-name">Mértékegységek</div><div class="setting-sub">Metrikus (kg, cm)</div></div>
-              <div class="toggle on" onclick="this.classList.toggle('on')"></div>
-            </div>
-          </div>
-          <div class="card">
+        <h1>Beállítások</h1>
+        <div class="card">
+          <label class="lake-setting"><i class="ti ti-settings"></i>Kevesebb animáció<input type="checkbox" id="lake-motion"></label>
+          <label class="lake-setting"><i class="ti ti-cloud"></i>Automatikus időjárás-frissítés<input type="checkbox" id="lake-meteo"></label>
+          <button class="lake-setting" onclick="getLocation()"><i class="ti ti-map-pin"></i>GPS-hely lekérése ›</button>
+          <button class="lake-setting" data-go="github-sync"><i class="ti ti-cloud-upload"></i>Mentés és visszaállítás ›</button>
+          <button class="lake-setting" data-go="export"><i class="ti ti-download"></i>Adatkezelés ›</button>
+        </div>
+        <details id="lake-connection" class="trip-options"><summary>GitHub-kapcsolat beállításai</summary></details>
+        <div><div class="card">
             <div class="section-label">Az alkalmazásról</div>
             <div class="setting-row">
               <div class="setting-icon" style="background:var(--water-bg);color:var(--water)"><i class="ti ti-fish"></i></div>
-              <div class="setting-info"><div class="setting-name">HorgászPro</div><div class="setting-sub">Verzió v26.9 — GitHub beállítás hotfix</div></div>
+              <div class="setting-info"><div class="setting-name">Vízparti Napló</div><div class="setting-sub">2026.12.13 · 4. kiadás · kg, cm</div></div>
             </div>
             <div class="setting-row">
               <div class="setting-icon" style="background:var(--moss-bg);color:var(--moss)"><i class="ti ti-database"></i></div>
@@ -3499,7 +3482,7 @@ textarea.form-input,
             </div>
             <div class="setting-row">
               <div class="setting-icon fancy-icon" style="background:rgba(122,82,48,0.1);color:var(--bark)"><i class="ti ti-history"></i></div>
-              <div class="setting-info"><div class="setting-name">Verziókövetés</div><div class="setting-sub">Minden kiadás külön verziószámmal készül. Aktuális: v26.4</div></div>
+              <div class="setting-info"><div class="setting-name">Verziókövetés</div><div class="setting-sub">v2026.12.13.4</div></div>
             </div>
           </div>
         </div>
@@ -4047,14 +4030,14 @@ textarea.form-input,
 
 </style>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="assets/leaflet.js"></script>
 <script>
 // ═══════════════════════════════════════════════════════════════
 // ADATBÁZIS
 // ═══════════════════════════════════════════════════════════════
 const APP_NAME='KapásPont';
-const APP_VERSION='v26.8';
-const APP_RELEASE='GitHub beállítás hotfix';
+const APP_VERSION='v2026.12.13.4';
+const APP_RELEASE='Vízparti Napló';
 const DB_KEY='horgaszpro_v0230';
 const LEGACY_DB_KEYS=['horgaszpro_v1','horgaszpro_v020','horgaszpro_v030','horgaszpro_v040','horgaszpro_v050','horgaszpro_v060','horgaszpro_v061','horgaszpro_v070','horgaszpro_v071','horgaszpro_v080','horgaszpro_v090','horgaszpro_v0100','horgaszpro_v0120','horgaszpro_v0130','horgaszpro_v0140','horgaszpro_v0150','horgaszpro_v0160','horgaszpro_v0170','horgaszpro_v0180','horgaszpro_v0190','horgaszpro_v0200','horgaszpro_v0210','horgaszpro_v0220'];
 function loadDB(){
@@ -4947,49 +4930,53 @@ function renderSessionDetail(){
   currentSessionDetailId=s.id;
   const isActive=s.status==='active';
   const events=buildTimeline(s);
+  const arg=escAttr(JSON.stringify(String(s.id)));
+  const rows=(s.catches||[]).map((c,i)=>({c,i})).sort((a,b)=>(a.c.time||'99').localeCompare(b.c.time||'99')).map(({c,i})=>
+    '<button class="lake-catch" onclick="editSessionCatch('+i+')"><time>'+escAttr(c.time||'–')+'</time><i class="ti ti-fish"></i><b>'+escAttr(c.fish||'Halfaj nélkül')+'</b><span>'+(Number(c.count)||1)+' db · '+(Number(c.weight)>0?Number(c.weight).toLocaleString('hu-HU')+' kg/db':'–')+'</span></button>').join('');
   const modePanel=isActive?`<div class="detail-mode-panel active">
     <div class="detail-mode-title"><i class="ti ti-player-play"></i> Aktív horgászat mód</div>
     <div class="detail-mode-sub">Ez a túra folyamatban van. Itt érdemes élőben rögzíteni a fogásokat, etetést, csali- és módszerváltást. Eltelt idő: <b>${sessionDurationLabel(s)}</b>.</div>
     <div class="detail-live-actions">
-      <button class="btn-primary" onclick="addActiveCatch(${s.id})"><i class="ti ti-fish"></i> Fogás hozzáadása</button>
-      <button class="btn-secondary" onclick="openFeedingEventModal(${s.id})"><i class="ti ti-bowl"></i> Etetés</button>
-      <button class="btn-secondary" onclick="openEventModal(${s.id},'Csali váltás')"><i class="ti ti-ripple"></i> Csali váltás</button>
-      <button class="btn-secondary" onclick="openEventModal(${s.id},'Megjegyzés')"><i class="ti ti-note"></i> Megjegyzés</button>
-      <button class="btn-secondary" onclick="updateSessionWeather(${s.id})"><i class="ti ti-cloud-up"></i> Aktuális időjárás</button>
-      <button class="btn-primary" onclick="closeActiveSession(${s.id})"><i class="ti ti-flag-check"></i> Horgászat lezárása</button>
+      <button class="btn-primary" onclick="addActiveCatch(${arg})"><i class="ti ti-fish"></i> Fogás hozzáadása</button>
+      <button class="btn-secondary" onclick="openFeedingEventModal(${arg})"><i class="ti ti-bowl"></i> Etetés</button>
+      <button class="btn-secondary" onclick="openEventModal(${arg},'Csali váltás')"><i class="ti ti-ripple"></i> Csali váltás</button>
+      <button class="btn-secondary" onclick="openEventModal(${arg},'Megjegyzés')"><i class="ti ti-note"></i> Megjegyzés</button>
+      <button class="btn-secondary" onclick="updateSessionWeather(${arg})"><i class="ti ti-cloud-up"></i> Aktuális időjárás</button>
+      <button class="btn-primary" onclick="closeActiveSession(${arg})"><i class="ti ti-flag-check"></i> Horgászat lezárása</button>
     </div>
   </div>`:`<div class="detail-mode-panel closed">
     <div class="detail-closed-note"><i class="ti ti-checkup-list"></i><div><div class="detail-mode-title">Lezárt túra</div><div class="detail-mode-sub">Ez a horgászat lezárt állapotban van, ezért itt főként visszanézésre, statisztikára és exportra szolgál. Szükség esetén újra aktívvá tehető.</div></div></div>
   </div>`;
   host.innerHTML=`<div class="detail-hero">
     <div class="detail-hero-top">
-      <div><div class="detail-title-main">${s.location||'Horgászat'}</div>
+      <div><div class="detail-title-main">${escAttr(s.location||'Horgászat')}</div>
         <div class="detail-meta">
           <span class="tag tag-water"><i class="ti ti-calendar"></i>${s.date||'–'}</span>
           ${s.startTime?`<span class="tag tag-muted"><i class="ti ti-clock"></i>${s.startTime}${s.endTime?'–'+s.endTime:''}</span>`:''}
-          ${s.method?`<span class="tag tag-moss"><i class="ti ti-fish"></i>${s.method}</span>`:''}
+          ${s.method?`<span class="tag tag-moss"><i class="ti ti-fish"></i>${escAttr(s.method)}</span>`:''}
           ${isActive?`<span class="tag tag-ok"><i class="ti ti-player-play"></i>Aktív · ${sessionDurationLabel(s)}</span>`:`<span class="tag tag-muted"><i class="ti ti-check"></i>Lezárt</span>`}
           <span class="tag tag-earth"><i class="ti ti-fish"></i>${s.catchCount||0} hal</span>
         </div>
       </div>
-      <div class="detail-actions">
+      <details class="trip-options"><summary>Túraműveletek és export</summary><div class="detail-actions">
         <button class="btn-secondary" onclick="showPage('sessions')"><i class="ti ti-arrow-left"></i> Vissza</button>
-        ${isActive?`<button class="btn-secondary" onclick="openEventModal(${s.id},'Megjegyzés')"><i class="ti ti-plus"></i> Esemény</button>`:''}
-        <button class="btn-secondary" onclick="updateSessionWeather(${s.id})"><i class="ti ti-cloud-up"></i> Időjárás frissítése</button>
-        <button class="btn-secondary" onclick="openMapPointModal(${s.id})"><i class="ti ti-map-pin-plus"></i> Térképes pont</button>
-        <button class="btn-secondary" onclick="exportSessionSummaryHTML(${s.id})"><i class="ti ti-file-description"></i> HTML export</button>
-        <button class="btn-secondary" onclick="printSessionSummary(${s.id})"><i class="ti ti-printer"></i> PDF / Nyomtatás</button>
-        <button class="btn-danger-outline" onclick="deleteSession(${s.id}, false)"><i class="ti ti-trash"></i> Túra törlése</button>
-        ${isActive?`<button class="btn-primary" onclick="closeActiveSession(${s.id})"><i class="ti ti-flag-check"></i> Horgászat lezárása</button>`:`<button class="btn-secondary" onclick="setActiveSession(${s.id})"><i class="ti ti-player-play"></i> Aktívvá tesz</button>`}
-      </div>
+        ${isActive?`<button class="btn-secondary" onclick="openEventModal(${arg},'Megjegyzés')"><i class="ti ti-plus"></i> Esemény</button>`:''}
+        <button class="btn-secondary" onclick="updateSessionWeather(${arg})"><i class="ti ti-cloud-up"></i> Időjárás frissítése</button>
+        <button class="btn-secondary" onclick="openMapPointModal(${arg})"><i class="ti ti-map-pin-plus"></i> Térképes pont</button>
+        <button class="btn-secondary" onclick="exportSessionSummaryHTML(${arg})"><i class="ti ti-file-description"></i> HTML export</button>
+        <button class="btn-secondary" onclick="printSessionSummary(${arg})"><i class="ti ti-printer"></i> PDF / Nyomtatás</button>
+        <button class="btn-danger-outline" onclick="deleteSession(${arg}, false)"><i class="ti ti-trash"></i> Túra törlése</button>
+        ${isActive?`<button class="btn-primary" onclick="closeActiveSession(${arg})"><i class="ti ti-flag-check"></i> Horgászat lezárása</button>`:`<button class="btn-secondary" onclick="setActiveSession(${arg})"><i class="ti ti-player-play"></i> Aktívvá tesz</button>`}
+      </div></details>
     </div>
   </div>
+  <div class="card"><h3>Fogások · ${Number(s.totalWeight||0).toLocaleString('hu-HU')} kg</h3>${rows||'Még nincs fogás.'}</div>
   ${modePanel}
   <div class="two-col" style="align-items:start">
     <div class="timeline-card"><div class="section-label">Időrendi eseménynapló</div><div class="timeline-list">${events.length?events.map(eventHTML).join(''):'<div class="empty-state" style="padding:20px"><div class="empty-sub">Még nincs esemény.</div></div>'}</div></div>
     <div class="timeline-card"><div class="section-label">Túraösszesítő</div>${sessionSummaryHTML(s)}</div>
   </div>
-  <div class="timeline-card" style="margin-top:14px"><div class="section-header"><div class="section-label">Térképes pontok</div><span class="section-link" onclick="openMapPointModal(${s.id})"><i class="ti ti-map-pin-plus"></i> Pont hozzáadása</span></div>${mapPointsHTML(s)}</div>`;
+  <div class="timeline-card" style="margin-top:14px"><div class="section-header"><div class="section-label">Térképes pontok</div><span class="section-link" onclick="openMapPointModal(${arg})"><i class="ti ti-map-pin-plus"></i> Pont hozzáadása</span></div>${mapPointsHTML(s)}</div>`;
 }
 
 
@@ -5066,7 +5053,7 @@ function editSessionCatch(index){
   const c=s.catches[index];
   openDataModal('Fogás szerkesztése', `<div class="event-form-grid">
     <div class="form-group"><label class="form-label">Halfaj</label><input class="form-input" id="ec-fish" value="${escAttr(c.fish||'')}"></div>
-    <div class="form-group"><label class="form-label">Darab</label><input type="number" min="1" class="form-input" id="ec-count" value="${c.count||1}"></div>
+    <div class="form-group"><label class="form-label">Darab</label><div class="lake-step"><button type="button" aria-label="Eggyel kevesebb" onclick="this.nextElementSibling.stepDown()">−</button><input type="number" min="1" required class="form-input" id="ec-count" value="${c.count||1}"><button type="button" aria-label="Eggyel több" onclick="this.previousElementSibling.stepUp()">+</button></div></div>
     <div class="form-group"><label class="form-label">Idő</label><input type="time" class="form-input" id="ec-time" value="${c.time||''}"></div>
     <div class="form-group"><label class="form-label">Csali</label><input class="form-input" id="ec-bait" value="${escAttr(c.bait||'')}"></div>
     <div class="form-group"><label class="form-label">Módszer</label><input class="form-input" id="ec-method" value="${escAttr(c.method||'')}"></div>
@@ -5079,6 +5066,7 @@ function editSessionCatch(index){
   <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-secondary" onclick="closeDataModal()"><i class="ti ti-x"></i> Mégsem</button><button class="btn-primary" onclick="saveSessionCatch(${index})"><i class="ti ti-device-floppy"></i> Fogás mentése</button></div>`);
 }
 function saveSessionCatch(index){
+  if(!document.getElementById('ec-count').reportValidity())return;
   const db=getDB(); const s=db.sessions.find(x=>String(x.id)===String(currentSessionDetailId)); if(!s || !s.catches || !s.catches[index])return;
   const c=s.catches[index];
   c.updatedAt=s.updatedAt=new Date().toISOString();
@@ -5359,22 +5347,23 @@ function addCatch(){
 function addActiveCatch(sessionId){
   currentSessionDetailId=sessionId;
   const now=new Date().toTimeString().slice(0,5);
-  openDataModal('Gyors fogás hozzáadása', `<div class="event-form-grid">
+  openDataModal('Fogás rögzítése', `<div class="event-form-grid">
     <div class="form-group"><label class="form-label">Halfaj</label><select class="form-input fish-select" id="ac-fish">${fishOptionsHTML()}</select></div>
-    <div class="form-group"><label class="form-label">Darab</label><input type="number" min="1" class="form-input" id="ac-count" value="1"></div>
+    <div class="form-group"><label class="form-label">Darab</label><div class="lake-step"><button type="button" aria-label="Eggyel kevesebb" onclick="this.nextElementSibling.stepDown()">−</button><input type="number" min="1" required class="form-input" id="ac-count" value="1"><button type="button" aria-label="Eggyel több" onclick="this.previousElementSibling.stepUp()">+</button></div></div>
     <div class="form-group"><label class="form-label">Idő</label><input type="time" class="form-input" id="ac-time" value="${now}"></div>
     <div class="form-group"><label class="form-label">Csali</label><input list="bait-options" class="form-input" id="ac-bait" placeholder="pl. Kukorica"></div>
     <div class="form-group"><label class="form-label">Módszer</label><input class="form-input" id="ac-method" placeholder="pl. Feeder"></div>
-    <div class="form-group"><label class="form-label">Súly (kg)</label><input type="number" step="0.1" class="form-input" id="ac-weight"></div>
+    <div class="form-group"><label class="form-label">Súly (kg/db)</label><input type="number" step="0.01" min="0" class="form-input" id="ac-weight"></div>
     <div class="form-group"><label class="form-label">Hossz (cm)</label><input type="number" class="form-input" id="ac-length"></div>
     <div class="form-group"><label class="form-label">Státusz</label><select class="form-input" id="ac-returned"><option value="true">Visszaengedve</option><option value="false">Megtartva</option></select></div>
   </div>
   <div class="form-group"><label class="form-label">Megjegyzés</label><textarea class="form-input" id="ac-note" rows="3"></textarea></div>
   <div class="catch-photo-wrap"><div id="ac-photo-prev-wrap"><div class="catch-photo-empty"><i class="ti ti-photo"></i></div></div><div class="catch-photo-actions"><input type="hidden" id="ac-photo" value=""><label class="btn-secondary" style="padding:8px 12px;font-size:12px"><i class="ti ti-photo-plus"></i> Fotókönyvtárból választás<input class="catch-photo-input" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" onchange="handleModalPhoto(this,'activeCatch')"></label><div class="catch-photo-hint">iPhone-on ez a gomb a fotókönyvtár/fájl választást célozza, nem kamerás rögzítést.</div><button class="btn-secondary" style="padding:8px 12px;font-size:12px" onclick="clearCatchModalPhoto('ac')"><i class="ti ti-x"></i> Fotó törlése</button></div></div>
-  <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-secondary" onclick="closeDataModal()"><i class="ti ti-x"></i> Mégsem</button><button class="btn-primary" onclick="saveActiveCatch(${sessionId})"><i class="ti ti-device-floppy"></i> Fogás mentése</button></div>`);
+  <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-secondary" onclick="closeDataModal()"><i class="ti ti-x"></i> Mégsem</button><button class="btn-primary" onclick="saveActiveCatch(${escAttr(JSON.stringify(String(sessionId)))})"><i class="ti ti-device-floppy"></i> Fogás mentése</button></div>`);
   updateDatalists();
 }
 function saveActiveCatch(sessionId){
+  if(!document.getElementById('ac-count').reportValidity())return;
   const db=getDB(); const s=db.sessions.find(x=>String(x.id)===String(sessionId)); if(!s)return;
   if(!s.catches)s.catches=[];
   const panel=document.getElementById('ac-fish');
@@ -5755,7 +5744,7 @@ function renderMapPage(){
     if(!p)return;
     const pos=[p.lat,p.lon];
     const m=L.marker(pos,{icon:makeMarkerIcon(l.favorite?'favorite':'location')}).addTo(appMap);
-    m.bindPopup(`<div class="popup-title">${escAttr(l.name)}</div><div class="popup-meta">${escAttr(l.type||'Ismeretlen')} · ${l.sessions||0} horgászat<br>${l.catchCount||0} hal · ${l.gps||''}<br><button onclick="openLocationDetails('${escAttr(String(l.name)).replace(/'/g,'&#39;')}')" style="margin-top:6px;padding:5px 8px;border-radius:8px;background:#2c6e7a;color:white;border:0">Adatlap</button></div>`);
+    m.bindPopup(`<div class="popup-title">${escAttr(l.name)}</div><div class="popup-meta">${escAttr(l.type||'Ismeretlen')} · ${l.sessions||0} horgászat<br>${l.catchCount||0} hal · ${l.gps||''}<br><button onclick="openLocationDetails(${escAttr(JSON.stringify(String(l.name)))})" style="margin-top:6px;padding:5px 8px;border-radius:8px;background:#2c6e7a;color:white;border:0">Adatlap</button></div>`);
     m.on('click',()=>openLocationDetails(l.name));
     mapMarkers.push(m); bounds.push(pos);
   });
@@ -5782,14 +5771,16 @@ function renderMapLocationList(){
   const el=document.getElementById('map-location-list');
   if(!el)return;
   const db=getDB();
-  const list=[...(db.locations||[])].sort((a,b)=>Number(!!b.favorite)-Number(!!a.favorite)||(b.sessions||0)-(a.sessions||0));
+  const q=document.querySelector('#lake-loc-search').value.trim().toLowerCase();
+  const type=document.querySelector('#lake-loc-filter .active').dataset.type;
+  const list=[...(db.locations||[])].filter(l=>[l.name,l.county,l.type,l.gps].join(' ').toLowerCase().includes(q)&&(!type||(type==='fav'?l.favorite:l.type===type))).sort((a,b)=>Number(!!b.favorite)-Number(!!a.favorite)||(b.sessions||0)-(a.sessions||0));
   if(!list.length){
     el.innerHTML='<div class="empty-state" style="padding:22px"><i class="ti ti-map-pin empty-icon"></i><div class="empty-title">Még nincs mentett helyszín</div><div class="empty-sub">Ments GPS-es horgászatot vagy használd a GPS pont mentése gombot.</div></div>';
     return;
   }
   const icons={'Folyó':'ti-ripple','Holtág':'ti-wave-sine','Tó':'ti-droplet','Csatorna':'ti-minus','Bányató':'ti-mountain','Tározó':'ti-database'};
   el.innerHTML=list.map(l=>`
-    <div class="map-loc-item ${selectedLocationName===l.name?'active':''}" onclick="openLocationDetails('${escAttr(String(l.name)).replace(/'/g,'&#39;')}')">
+    <div class="map-loc-item ${selectedLocationName===l.name?'active':''}" onclick="openLocationDetails(${escAttr(JSON.stringify(String(l.name)))})">
       <div class="map-loc-icon"><i class="ti ${l.favorite?'ti-star':(icons[l.type]||'ti-map-pin')}"></i></div>
       <div class="map-loc-main">
         <div class="map-loc-name">${l.name}</div>
@@ -6860,8 +6851,11 @@ function saveLocationForm(){
 function renderLocations(){
   const db=getDB();
   const el=document.getElementById('locations-list');
-  const list=[...(db.locations||[])].sort((a,b)=>Number(!!b.favorite)-Number(!!a.favorite)||(b.sessions||0)-(a.sessions||0));
+  const q=document.querySelector('#lake-loc-search').value.trim().toLowerCase();
+  const type=document.querySelector('#lake-loc-filter .active').dataset.type;
+  const list=[...(db.locations||[])].filter(l=>[l.name,l.county,l.type,l.gps].join(' ').toLowerCase().includes(q)&&(!type||(type==='fav'?l.favorite:l.type===type))).sort((a,b)=>Number(!!b.favorite)-Number(!!a.favorite)||(b.sessions||0)-(a.sessions||0));
   if(!list.length){
+    if(q||type){el.textContent='Nincs találat a megadott szűrőkkel.';return}
     el.innerHTML='<div class="empty-state"><i class="ti ti-map-pin empty-icon"></i><div class="empty-title">Még nincs mentett helyszín</div><div class="empty-sub">Az „Új hely” gombbal kézzel is hozzáadhatsz helyet, vagy GPS-es horgászat mentésekor automatikusan is bekerülhet ide.</div></div>';
     return;
   }
@@ -6869,22 +6863,22 @@ function renderLocations(){
   el.innerHTML=list.map(l=>{
     const st=getLocationStats(l.name);
     return `
-    <div class="loc-card" onclick="selectedLocationName='${escAttr(String(l.name)).replace(/'/g,'&#39;')}';showPage('map')">
+    <div class="loc-card" onclick="selectedLocationName=${escAttr(JSON.stringify(String(l.name)))};showPage('map')">
       <div class="loc-icon"><i class="ti ${l.favorite?'ti-star':(icons[l.type]||'ti-map-pin')}"></i></div>
       <div class="loc-info">
-        <div class="loc-name">${l.name}</div>
+        <div class="loc-name">${escAttr(l.name)}</div>
         <div class="loc-meta">
-          <span><i class="ti ti-waves"></i>${l.type||'Ismeretlen'}</span>
-          ${l.county?`<span><i class="ti ti-map"></i>${l.county}</span>`:''}
-          ${l.gps?`<span><i class="ti ti-current-location"></i>${l.gps}</span>`:''}
+          <span><i class="ti ti-waves"></i>${escAttr(l.type||'Ismeretlen')}</span>
+          ${l.county?`<span><i class="ti ti-map"></i>${escAttr(l.county)}</span>`:''}
+          ${l.gps?`<span><i class="ti ti-current-location"></i>${escAttr(l.gps)}</span>`:''}
         </div>
         <div class="loc-meta" style="margin-top:4px">
-          <span><i class="ti ti-calendar"></i>Utolsó: ${l.last||'–'}</span>
+          <span><i class="ti ti-calendar"></i>Utolsó: ${escAttr(l.last||'–')}</span>
           <span><i class="ti ti-fish"></i>${st.catchCount||0} hal</span>
           <span><i class="ti ti-notebook"></i>${st.sessions||0} horgászat</span>
         </div>
       </div>
-      <button class="btn-secondary" style="padding:7px 10px;font-size:12px" onclick="event.stopPropagation();toggleFavoriteLocation('${escAttr(String(l.name)).replace(/'/g,'&#39;')}')"><i class="ti ti-star"></i></button>
+      <button class="btn-secondary" style="padding:7px 10px;font-size:12px" onclick="event.stopPropagation();toggleFavoriteLocation(${escAttr(JSON.stringify(String(l.name)))})"><i class="ti ti-star"></i></button>
       <i class="ti ti-chevron-right loc-arrow"></i>
     </div>`}).join('');
 }
