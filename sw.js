@@ -1,4 +1,4 @@
-const CACHE = 'kp-naplo-20261213-2';
+const CACHE = 'kp-naplo-20261213-3';
 const FILES = [
   "./index.html",
   "./manifest.webmanifest",

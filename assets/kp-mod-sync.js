@@ -10,6 +10,8 @@ let running=false;
 const arr=x=>Array.isArray(x)?x:[];
 const toast=m=>{try{typeof showToast==='function'?showToast(m):console.log(m)}catch(e){console.log(m)}};
 function status(msg,type){
+  const info=document.getElementById('restore-message');
+  if(info){info.textContent=msg;info.dataset.kind=type||'busy'}
   let el=document.getElementById('kp-gh-restore-overlay');
   if(!el){
     el=document.createElement('div');
@@ -26,13 +28,30 @@ function cfg(){
   try{c=typeof githubLoadConfig==='function'?githubLoadConfig():JSON.parse(localStorage.getItem('kapaspont_github_sync')||localStorage.getItem('horgaszpro_github_sync')||'{}')}catch(e){}
   return {
     owner:c.owner||DEFAULT.owner,
-    repo:'horgasz-naplo-adatok',
+    repo:c.repo||DEFAULT.repo,
     branch:c.branch||DEFAULT.branch,
     root:String(c.root||DEFAULT.root).replace(/^\/+|\/+$/g,'')||DEFAULT.root,
     token:(c.token||localStorage.getItem('v18_github_token')||'').trim()
   };
 }
-function check(c){const miss=[];['owner','repo','branch','token'].forEach(k=>{if(!c[k])miss.push(k)});if(miss.length)throw new Error('Hiányzó GitHub beállítás: '+miss.join(', '));}
+function check(c){
+  if(!c.token)throw new Error('Nincs mentett GitHub-kapcsolat ezen az eszközön. Állítsd be lent, vagy válassz egy JSON-mentést.');
+  if(!c.owner||!c.repo||!c.branch)throw new Error('Hiányos GitHub-beállítások.');
+}
+function label(d){
+  const n=counts(d);
+  return n.sessions+' túra · '+n.catches+' fogás · '+n.locations+' helyszín';
+}
+window.kpRecoverySummary=function(){
+  document.getElementById('local-counts').textContent=label(getDB());
+  const c=cfg();
+  const remote=document.getElementById('remote-counts');
+  if(remote.dataset.repo!==[c.owner,c.repo,c.branch,c.root,!!c.token].join('/')){
+    remote.dataset.repo=[c.owner,c.repo,c.branch,c.root,!!c.token].join('/');
+    remote.textContent=c.token?'Betöltéskor ellenőrizzük':'Kapcsolat szükséges';
+    document.getElementById('restore-message').textContent=c.token?'A betöltéshez nyomd meg a narancssárga gombot.':'Ha nincs beállított kapcsolatod, a letöltött JSON-fájlt is használhatod.';
+  }
+};
 function refresh(){['updateHome','renderSpotFinder','renderSessionsList','renderStorageOverview','renderActiveSessionHome','renderLocations','renderSettings'].forEach(fn=>{try{window[fn]&&window[fn]()}catch(e){}})}
 const lists=['sessions','locations','scoutSpots','baits','gear','setups'];
 function validate(data){
@@ -101,6 +120,7 @@ function mergeSessions(localSessions,remoteSessions){
 }
 function mergeDB(local,remote,source){
   const result={...local,sessions:mergeSessions(local.sessions,remote.sessions)};
+  if(remote.deletedSpotLocationIds)result.deletedSpotLocationIds=[...new Set([...arr(local.deletedSpotLocationIds),...arr(remote.deletedSpotLocationIds)])];
   for(const key of lists.slice(1))result[key]=mergeArrayWithPhotoFix(local[key],remote[key],key);
   const active=local.activeSessionId??remote.activeSessionId;
   result.activeSessionId=result.sessions.some(s=>String(s.id)===String(active))?active:null;
@@ -110,7 +130,9 @@ function mergeDB(local,remote,source){
 function dec(s){s=String(s||'').replace(/\n/g,'');try{return decodeURIComponent(escape(atob(s)))}catch(e){try{return new TextDecoder().decode(Uint8Array.from(atob(s),c=>c.charCodeAt(0)))}catch(_){return ''}}}
 function apiPath(p){return String(p||'').replace(/^\/+/,'').split('/').map(encodeURIComponent).join('/')}
 function fpath(c,p){p=String(p||'').replace(/^\/+/,'');return p.startsWith(c.root+'/')?p:c.root+'/'+p}
-async function gh(c,url,opts){const res=await fetch(url,{...(opts||{}),headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+c.token,'X-GitHub-Api-Version':'2022-11-28',...((opts&&opts.headers)||{})}});const txt=await res.text();let data;try{data=txt?JSON.parse(txt):null}catch(e){data={message:txt}};if(res.status===404 && !opts?.method)return null;if(!res.ok)throw new Error((data&&data.message)||('GitHub API hiba: '+res.status));return data}
+async function gh(c,url,opts){const res=await fetch(url,{...(opts||{}),headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+c.token,'X-GitHub-Api-Version':'2022-11-28',...((opts&&opts.headers)||{})}});const txt=await res.text();let data;try{data=txt?JSON.parse(txt):null}catch(e){data={message:txt}};if(res.status===404 && !opts?.method)return null;if(res.status===401)throw new Error('A GitHub elutasította a hozzáférést. Ellenőrizd a mentett tokent.');
+ if(res.status===403)throw new Error('A GitHub megtagadta a kérést. Ellenőrizd az adattár jogosultságát és a lekérési korlátot.');
+ if(!res.ok)throw new Error((data&&data.message)||('GitHub API hiba: '+res.status));return data}
 function endpoint(c,path){
   return 'https://api.github.com/repos/'+encodeURIComponent(c.owner)+'/'+encodeURIComponent(c.repo)+'/'+path;
 }
@@ -120,7 +142,14 @@ function read(c,path){
 async function getJson(c,path){
   let d=await read(c,path);
   if(!d)return null;
-  if(d.sha&&(d.encoding==='none'||d.content===''))d=await gh(c,endpoint(c,'git/blobs/'+d.sha));
+  if(d.sha&&(d.encoding==='none'||!d.content)){
+    const response=await fetch(endpoint(c,'git/blobs/'+d.sha),{cache:'no-store',headers:{Accept:'application/vnd.github.raw+json',Authorization:'Bearer '+c.token}});
+    if(!response.ok)throw new Error('A nagy mentés nem tölthető le. GitHub HTTP '+response.status);
+    const value=await response.json();
+    if(value.encoding==='base64'&&value.content)return JSON.parse(dec(value.content));
+    if(value.content && !value.sessions && !value.encoding)return JSON.parse(dec(value.content));
+    return value;
+  }
   if(!d?.content)throw new Error('Nem olvasható: '+path);
   return JSON.parse(dec(d.content));
 }
@@ -132,12 +161,14 @@ async function put(c,path,data,sha){
 async function operation(action){
   if(running){toast('Már folyamatban van egy mentés vagy visszatöltés.');return false}
   running=true;
+  const btn=document.getElementById('restore-now');
+  if(btn)btn.disabled=true;
   try{
     await window.kpPhotosReady();
     return await action();
   }catch(e){
     status(e.message,'err');toast(e.message);return false;
-  }finally{running=false}
+  }finally{running=false;if(btn)btn.disabled=false}
 }
 window.githubSyncNow=function(auto=false){
   if(running&&auto){githubScheduleAutoBackup();return Promise.resolve(false)}
@@ -192,7 +223,9 @@ async function restore(data,path,ask=true){
   }
   const remote=window.kpNormalizeLog(data);
   const local=getDB(),lc=counts(local),rc=counts(remote);
-  if(ask&&!confirm('Összevonod a naplókat?\nHelyi: '+lc.sessions+' túra, '+lc.catches+' hal\nMentés: '+rc.sessions+' túra, '+rc.catches+' hal')){
+  if(!meaningful(remote))throw new Error('A kiválasztott mentés üres.');
+  if(path!=='file-import')document.getElementById('remote-counts').textContent=label(remote);
+  if(ask&&!confirm('Összevonod a naplókat?\nHelyi: '+lc.sessions+' túra, '+lc.catches+' fogás\nMentés: '+rc.sessions+' túra, '+rc.catches+' fogás')){
     status('Visszatöltés megszakítva.','ok');return false;
   }
   const raw=localStorage.getItem(DB_KEY);
@@ -203,12 +236,24 @@ async function restore(data,path,ask=true){
   localStorage.setItem(safetyKey,raw??JSON.stringify(local));
   localStorage.setItem(DB_KEY,JSON.stringify(slim));
   if(data.fishImageAssets?.length)await restoreFishImageAssets(data.fishImageAssets);
-  refresh();status('Naplók összevonva.','ok');return true;
+  refresh();window.kpRecoverySummary();
+  status('Betöltve · '+label(merged),'ok');
+  try{showPage('sessions')}catch(error){
+    console.error(error);
+    status('A mentést betöltöttük. A Napló megjelenítéséhez nyisd újra az oldalt.','ok');
+  }
+  return true;
 }
 window.kpRestoreLatestGithubBackup=(auto=false)=>operation(async()=>{
-  const c=cfg();check(c);status('GitHub mentés keresése…');
+  const c=cfg();
+  if(document.querySelector('#page-github-sync.active')){
+    const form=githubGetConfigFromForm();
+    Object.assign(c,{owner:form.owner,repo:form.repo,branch:form.branch,root:form.root,token:form.token||c.token});
+  }
+  check(c);status('GitHub-mentés letöltése…');
   const found=await findBackup(c);
   if(found)return restore(found.data,found.path,auto!==true);
+  if(!await gh(c,endpoint(c,'' ).replace(/\/$/,'')))throw new Error('Az adattár nem érhető el. Ellenőrizd a fiókot és a privát adattárhoz tartozó jogosultságot.');
   return legacy(c);
 });
 async function legacy(c){
@@ -224,7 +269,7 @@ window.kpRestoreLocalSafetyBackup=()=>operation(async()=>{
   validate(JSON.parse(raw));
   if(!confirm('Visszaállítod az összevonás előtti naplót?'))return false;
   localStorage.setItem(DB_KEY,raw);
-  refresh();status('Helyi mentés visszaállítva.','ok');return true;
+  refresh();window.kpRecoverySummary();status('Helyi mentés visszaállítva.','ok');return true;
 });
 window.kpImportFromFile=file=>{
   if(file instanceof Blob)return operation(async()=>restore(JSON.parse(await file.text()),'file-import'));

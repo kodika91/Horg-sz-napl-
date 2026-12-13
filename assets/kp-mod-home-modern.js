@@ -68,6 +68,7 @@ function render(){
      <button id="lake-add"><i class="ti ti-circle-plus"></i>${act?'Fogás rögzítése':'Új túra indítása'}</button>
     </div>
     <div class="lake-second">
+     ${!trips.length?'<button class="recover-log" data-go="github-sync"><i class="ti ti-cloud"></i> Korábbi napló betöltése <i class="ti ti-chevron-right"></i></button>':''}
      <button class="lake-weather" id="lake-forecast" aria-label="Időjárás részletei">
       <span><i class="ti ti-cloud"></i><b id="w-temp">${measure(w?.temperature_2m,'°C')}</b><small id="w-desc">${esc(w?desc(w.weather_code):'Időjárás')}</small></span>
       <span><i class="ti ti-wind"></i><b id="w-wind">${measure(w?.wind_speed_10m,' km/h')}</b><small>Szél</small></span>

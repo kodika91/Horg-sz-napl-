@@ -40,6 +40,11 @@ with sync_playwright() as pw:
     p.click('#lake-forecast')
     assert not ev('document.querySelector(".lake-info").open')
     assert ev("document.fonts.check('16px tabler-icons')")
+    p.click('.recover-log')
+    assert p.locator('#restore-now').is_visible()
+    p.click('#restore-now')
+    p.wait_for_function("document.getElementById('restore-message').textContent.includes('Nincs mentett')")
+    p.click('#lake-tabs [data-go="home"]')
     print('Mobile menu and forecast OK')
     print('Navigation OK')
     ev("""()=>{
@@ -114,7 +119,16 @@ with sync_playwright() as pw:
         assert ev('getDB().sessions[1].catchCount')==2
         assert ev("getDB().setups.filter(x=>x.id==='set1').length") == 1
         assert ev('getDB().scoutSpots.length')==1
-    print('Cancellation and repeated GitHub merge OK')
+    for _ in range(2):
+        p.click('#lake-tabs [data-go="home"]')
+        p.click('#lake-tabs [data-go="sessions"]')
+        assert p.locator('.kpj-trip').count()==2
+    p.click('#page-sessions .lake-filters summary')
+    p.locator('#kpj-q').press_sequentially('Teszt')
+    assert p.locator('#kpj-q').input_value()=='Teszt'
+    assert p.locator('.kpj-trip').count()==1
+    p.click('.kpj-reset')
+    print('Cancellation, search and repeated GitHub merge OK')
     before=ev(raw)
     assert not ev("kpImportFromFile(new Blob(['{}']))") and ev(raw)==before
     assert ev("kpImportFromFile(new Blob([JSON.stringify({sessions:[{id:'remote',catches:[{id:'r2',weight:2}]}]})]))")

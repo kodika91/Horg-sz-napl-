@@ -3392,14 +3392,22 @@ textarea.form-input,
       <div class="page" id="page-github-sync">
         <div class="github-panel">
           <div class="github-head">
-            <div>
-              <div class="github-title"><i class="ti ti-brand-github"></i> GitHub mentés és képszinkron</div>
-              <div class="github-desc">A horgászatok JSON mentésként, a képek pedig külön képfájlként kerülnek fel a megadott GitHub repository-ba. A token nincs beégetve a programba, csak ezen az eszközön, a böngésző helyi tárhelyében tárolódik.</div>
-            </div>
-            <div class="github-state warn" id="github-state"><i class="ti ti-alert-circle"></i> Nincs beállítva</div>
+            <div class="github-title">Napló visszatöltése</div>
+            <div class="github-state warn" id="github-state"></div>
           </div>
+          <div class="restore-summary" aria-live="polite">
+            <div><b>Ezen az eszközön</b><span id="local-counts"></span></div>
+            <div><b>Privát GitHub-mentés</b><span id="remote-counts"></span></div>
+          </div>
+          <p id="restore-message" role="status"></p>
+          <div class="github-actions restore-actions">
+            <button class="btn-primary" id="restore-now" onclick="githubRestoreLatestFromRepo()">GitHub-mentés betöltése</button>
+            <button class="btn-secondary" onclick="kpImportFromFile()">Betöltés JSON-fájlból</button>
+          </div>
+          <p>Az összevonást jóváhagyás előtt megszakíthatod. A helyi adatokról másolat készül.</p>
           <div class="github-actions">
-            <button class="btn-primary" onclick="githubSyncNow(false)"><i class="ti ti-cloud-upload"></i> Mentés GitHubra most</button>
+            <button class="btn-secondary" onclick="githubSyncNow(false)">Mentés készítése GitHubra</button>
+            <button class="btn-secondary" onclick="kpRestoreLocalSafetyBackup()">Összevonás visszavonása</button>
             <button class="btn-secondary" onclick="githubTestConnection()"><i class="ti ti-plug-connected"></i> Kapcsolat tesztelése</button>
             <button class="btn-secondary" onclick="githubShowCurrentConfig()"><i class="ti ti-list-check"></i> Beállítás ellenőrzése</button>
             <button class="btn-secondary" onclick="renderGithubSync()"><i class="ti ti-refresh"></i> Frissítés</button>
@@ -3438,9 +3446,7 @@ textarea.form-input,
               <div class="github-path-item"><i class="ti ti-notebook"></i><div><b>sessions/*.json</b><br>Külön fájl minden rögzített horgászathoz.</div></div>
               <div class="github-path-item"><i class="ti ti-photo"></i><div><b>images/*</b><br>Fogás-, esemény-, csali-, felszerelés- és halfajképek külön képfájlként.</div></div>
             </div>
-            <div class="github-actions">
-              <button class="btn-secondary" onclick="githubRestoreLatestFromRepo()"><i class="ti ti-cloud-download"></i> Legutóbbi GitHub-mentés visszatöltése</button>
-            </div>
+
             <div class="hint">A GitHub API fájlonként commitol. Nagy képállomány esetén a mentés több lépésben fut, ezért ne zárd be az oldalt közben.</div>
           </div>
         </div>
@@ -4534,7 +4540,7 @@ function showPage(id,el){
   document.querySelectorAll('.mn-item').forEach(n=>n.classList.remove('active'));
   if(el){el.classList.add('active');}
   if(id==='home'){updateHome();}
-  if(id==='sessions'){renderSessionsList();}
+  if(id==='sessions')renderSessionsList();
   if(id==='fish'){renderFishGrid();}
   if(id==='baits'){renderBaits();}
   if(id==='gear'){renderGear('bot');}
@@ -4837,6 +4843,7 @@ function sessionHTML(s){
 let sessionFilter='all', sessionSearch='';
 
 function renderSessionsList(){
+  if(window.KP_RENDER_JOURNAL)return window.KP_RENDER_JOURNAL();
   const db=getDB();
   let sessions=[...db.sessions];
   sessions.sort((a,b)=>((b.status==='active')-(a.status==='active')) || String(b.date||'').localeCompare(String(a.date||'')) || String(b.startTime||'').localeCompare(String(a.startTime||'')));
@@ -7884,6 +7891,7 @@ function githubGetConfigFromForm(){
   return githubNormalizeConfig(cfg);
 }
 function renderGithubSync(){
+  window.kpRecoverySummary?.();
   const cfg=githubLoadConfig();
   const set=(id,v)=>{const el=document.getElementById(id); if(el)el.value=v||'';};
   set('gh-owner',cfg.owner); set('gh-repo',cfg.repo); set('gh-branch',cfg.branch||'main'); set('gh-root',cfg.root||'kapaspont'); set('gh-token',cfg.token||'');
