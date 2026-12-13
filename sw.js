@@ -1,8 +1,8 @@
-const CACHE = 'kp-naplo-20261213-1';
+const CACHE = 'kp-naplo-20261213-2';
 const FILES = [
   "./index.html",
   "./manifest.webmanifest",
-  "./assets/icon.svg",
+"./assets/jel.svg","./assets/alkony.css","./assets/navigation.js","./assets/alkony.webp","./assets/ikon.css","./assets/naplo.woff",
   "./assets/kp-mod-bait-photo-fix.css",
   "./assets/v1-image-manager-v18.css",
   "./assets/kp-premium-ui.css",

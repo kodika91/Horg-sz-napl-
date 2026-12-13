@@ -160,6 +160,8 @@ window.githubSyncNow=function(auto=false){
     }
     await put(c,latest,backup,old?.sha);
     await put(c,manifest,{schemaVersion:3,app:'KapásPont',updated:exported,backup:bp,latestBackup:latest,latest,counts:counts(local)},meta?.sha);
+    githubStoreConfig({...githubLoadConfig(),lastSync:exported,lastError:''});
+    window.kpExtraSix?.backup();
     status('GitHub mentés kész.','ok');toast('GitHub mentés kész.');return true;
   });
 };

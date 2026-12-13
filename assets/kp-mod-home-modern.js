@@ -5,77 +5,18 @@
 if(window.KP_MOD_HOME_MODERN_V1)return;
 window.KP_MOD_HOME_MODERN_V1=true;
 
-var oldUpdateHome=null;
-var oldShowPage=null;
-var lastRender=0;
-// Váltakozó háttérképek: minden megnyitáskor a következő, plusz percenkénti átúszás a főoldalon.
-var BGS=['photo-1500530855697-b586d89ba3ee','photo-1693242285155-e8d3793e92b9','photo-1507525428034-b723cf961d3e','photo-1777833021034-c5e230d8ded3','photo-1441974231531-c6227db76b6e','photo-1530656409552-a0c542bb3dc9','photo-1500534314209-a25ddb2bd429','photo-1720814687735-e5a6b53311ad'].map(function(id){return 'https://images.unsplash.com/'+id+'?auto=format&fit=crop&w=1800&q=80';});
-var bgIdx=(function(){try{var i=(parseInt(localStorage.getItem('kph_bg_idx'),10)||0)+1;localStorage.setItem('kph_bg_idx',String(i));return ((i%BGS.length)+BGS.length)%BGS.length;}catch(e){return Math.floor(Math.random()*BGS.length);}})();
-var bg=BGS[bgIdx];
-
-// GPS-alapú háttér: a Wikimedia Commons geosearch a koordináta 10 km-es
-// környékén készült valódi fotókat adja vissza; ha van elég, azok
-// váltják a beépített képlistát. 7 napig cache-elve, 5 km-en belül újrahasznosítva.
-var geoTried=false;
-function kphCoords(){
-  try{
-    var pc=(typeof placeCache!=='undefined'&&placeCache)||window.placeCache;
-    if(pc&&isFinite(pc.lat)&&isFinite(pc.lon)&&pc.lat!==null)return{lat:+pc.lat,lon:+pc.lon};
-    var la=(typeof lat!=='undefined')?lat:window.lat;
-    var lo=(typeof lon!=='undefined')?lon:window.lon;
-    if(la!=null&&lo!=null&&isFinite(la)&&isFinite(lo))return{lat:+la,lon:+lo};
-  }catch(e){}
-  return null;
-}
-function kphDistKm(a,b){var dx=(a.lon-b.lon)*Math.cos((a.lat+b.lat)*Math.PI/360)*111.32,dy=(a.lat-b.lat)*110.57;return Math.sqrt(dx*dx+dy*dy);}
-function applyGeoBgs(urls){
-  if(!urls||urls.length<3)return;
-  BGS=urls;bgIdx=bgIdx%BGS.length;bg=BGS[bgIdx];
-  var h=document.querySelector('.kph-hero');
-  if(h)h.style.setProperty('--kph-bg','url('+bg+')');
-}
-function maybeLoadGeoBgs(){
-  if(geoTried)return;
-  var c=kphCoords();if(!c)return;
-  geoTried=true;
-  try{
-    var cached=JSON.parse(localStorage.getItem('kph_bg_geo')||'null');
-    if(cached&&Array.isArray(cached.urls)&&cached.urls.length>=3&&(Date.now()-cached.ts)<7*864e5&&kphDistKm(c,cached)<5){applyGeoBgs(cached.urls);return;}
-  }catch(e){}
-  var u='https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*'+
-    '&generator=geosearch&ggscoord='+encodeURIComponent(c.lat+'|'+c.lon)+
-    '&ggsradius=10000&ggslimit=30&ggsnamespace=6&prop=imageinfo&iiprop=url%7Csize&iiurlwidth=1800';
-  fetch(u).then(function(r){return r.json();}).then(function(j){
-    var pages=(j&&j.query&&j.query.pages)||{};
-    var urls=Object.keys(pages).map(function(k){var ii=pages[k].imageinfo;return ii&&ii[0];}).filter(Boolean)
-      .filter(function(ii){return /\.jpe?g$/i.test(ii.thumburl||'')&&ii.width>=1200&&ii.width>ii.height;})
-      .map(function(ii){return ii.thumburl;}).slice(0,8);
-    if(urls.length>=3){
-      try{localStorage.setItem('kph_bg_geo',JSON.stringify({lat:c.lat,lon:c.lon,urls:urls,ts:Date.now()}));}catch(e){}
-      applyGeoBgs(urls);
-    }
-  }).catch(function(){geoTried=false;});
-}
-var geoAttempts=0;
-var geoPoll=setInterval(function(){maybeLoadGeoBgs();if(geoTried||++geoAttempts>40)clearInterval(geoPoll);},3000);
-
 function esc(v){return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
 function arr(v){return Array.isArray(v)?v:[];}
 function n(v){var x=Number(v);return Number.isFinite(x)?x:0;}
 function db(){try{return typeof getDB==='function'?getDB():JSON.parse(localStorage.getItem(window.DB_KEY||'horgaszpro_v0230')||'{}')}catch(e){return {};}}
 function today(){var d=new Date();return d.toLocaleDateString('hu-HU',{year:'numeric',month:'long',day:'numeric'});}
-function nowTime(){return new Date().toLocaleTimeString('hu-HU',{hour:'2-digit',minute:'2-digit'});}
-function fmt(v,d){return (Number(v)||0).toLocaleString('hu-HU',{maximumFractionDigits:d==null?1:d,minimumFractionDigits:d||0});}
 function weather(){return window.weatherCache||null;}
 function forecast(){return arr(window.forecast24Cache);}
 function place(){return (window.placeCache&&window.placeCache.name)||'Tiszavasvári környéke';}
 function desc(code){try{return typeof wDesc==='function'?wDesc(code):'Változékony';}catch(e){return 'Változékony';}}
 function icon(code,dt){try{return typeof wIcon==='function'?wIcon(code,dt||new Date()):'☀️';}catch(e){return '☀️';}}
-function dir(deg){try{return typeof degDir==='function'?degDir(deg):'';}catch(e){return '';}}
 function lastCatch(){var sessions=arr(db().sessions).slice().sort(function(a,b){return String(b.date||'').localeCompare(String(a.date||''));});for(var i=0;i<sessions.length;i++){var s=sessions[i], cs=arr(s.catches);for(var j=cs.length-1;j>=0;j--){var c=cs[j];return {session:s,catch:c};}}return null;}
 function activeSession(){var d=db();return arr(d.sessions).find(function(s){return s.id===d.activeSessionId||s.status==='active';})||null;}
-window.kphOpenActiveSession=function(){var a=activeSession();if(a&&a.id!=null&&typeof window.openSessionDetail==='function'){openSessionDetail(a.id);}else if(typeof window.showPage==='function'){showPage('sessions');}};
-function duration(s){if(!s)return '–';try{if(typeof sessionDurationLabel==='function')return sessionDurationLabel(s);}catch(e){}return s.startTime?('kezdés: '+s.startTime):'aktív';}
 function moonPhase(date){var d=date||new Date();var lp=2551443;var now=d.getTime()/1000;var newMoon=new Date('2000-01-06T18:14:00Z').getTime()/1000;var phase=((now-newMoon)%lp)/lp;if(phase<0)phase+=1;var pct=Math.round(phase<.5?phase*200:(1-phase)*200);var label=phase<.03||phase>.97?'Újhold':phase<.25?'Növekvő hold':phase<.28?'Első negyed':phase<.50?'Növekvő hold':phase<.53?'Telihold':phase<.75?'Fogyó hold':phase<.78?'Utolsó negyed':'Fogyó hold';return{phase:phase,pct:pct,label:label};}
 function moonNext(phase){var lp=29.530588;var toFull=(((0.5-phase)%1)+1)%1*lp;var toNew=(((1-phase)%1)+1)%1*lp;return{full:Math.max(0,Math.round(toFull)),neww:Math.max(0,Math.round(toNew))};}
 function daylight(){var d=new Date(),m=d.getMonth()+1;var rise=m>=5&&m<=8?'05:12':m>=3&&m<=10?'06:05':'07:12';var set=m>=5&&m<=8?'20:31':m>=3&&m<=10?'19:10':'16:20';return{rise:rise,set:set};}
@@ -83,52 +24,90 @@ function pressureTrend(){var f=forecast().filter(function(x){return x&&x.pressur
 function scoreHour(h){var temp=n(h.temp), wind=n(h.wind), pres=n(h.pressure), code=n(h.code);var score=55;if(temp>=16&&temp<=26)score+=14;else if(temp>=10&&temp<=30)score+=6;else score-=8;if(wind>=4&&wind<=18)score+=12;else if(wind>28)score-=16;if(code===0||code===1||code===2)score+=5;else if(code>=51&&code<=67)score-=7;else if(code>=80)score-=12;if(pres>=1008&&pres<=1020)score+=8;var hour=new Date(h.time).getHours();if(hour>=5&&hour<=9)score+=12;if(hour>=17&&hour<=21)score+=12;if(hour>=11&&hour<=15)score-=5;return Math.max(5,Math.min(98,Math.round(score)));}
 function activity(){var w=weather();var f=forecast();var base=w?scoreHour({temp:w.temperature_2m,wind:w.wind_speed_10m,pressure:w.surface_pressure,code:w.weather_code,time:new Date()}):70;var pt=pressureTrend();if(pt.cls==='up')base+=5;if(pt.cls==='down')base-=6;return Math.max(5,Math.min(99,Math.round(base)));}
 function bestPeriods(){var f=forecast().slice(0,24);if(!f.length){return[{t:'06:00 - 09:30',q:'Kiváló',s:88},{t:'18:00 - 21:30',q:'Jó',s:78}];}var scored=f.map(function(x){return{h:new Date(x.time).getHours(),s:scoreHour(x),x:x};});var morning=scored.filter(function(x){return x.h>=4&&x.h<=11}).sort(function(a,b){return b.s-a.s;})[0];var evening=scored.filter(function(x){return x.h>=16&&x.h<=23}).sort(function(a,b){return b.s-a.s;})[0];function block(o){if(!o)return{t:'–',q:'Nincs adat',s:0};var a=String(o.h).padStart(2,'0')+':00';var b=String(Math.min(23,o.h+3)).padStart(2,'0')+':30';return{t:a+' - '+b,q:o.s>=82?'Kiváló':o.s>=68?'Jó':o.s>=50?'Közepes':'Gyenge',s:o.s};}return[block(morning),block(evening)];}
-function bannedFish(){try{if(!Array.isArray(window.FISH_DB)||typeof currentBanState!=='function')return[];return window.FISH_DB.filter(function(f){try{return currentBanState(f);}catch(e){return false;}}).slice(0,6);}catch(e){return[];}}
-function twoDay(){var f=forecast();var days={};f.forEach(function(x){var d=new Date(x.time);var k=d.toISOString().slice(0,10);if(!days[k])days[k]=[];days[k].push(x);});return Object.keys(days).slice(0,2).map(function(k,i){var list=days[k];var hi=Math.max.apply(null,list.map(function(x){return n(x.temp);}));var lo=Math.min.apply(null,list.map(function(x){return n(x.temp);}));var mid=list[Math.floor(list.length/2)]||list[0]||{};return{label:i===0?'Ma':'Holnap',date:new Date(k).toLocaleDateString('hu-HU',{month:'long',day:'numeric'}),hi:hi,lo:lo,code:mid.code,wind:mid.wind,pressure:mid.pressure};});}
+function bannedFish(){try{if(!Array.isArray(FISH_DB)||typeof currentBanState!=='function')return[];return FISH_DB.filter(function(f){try{return currentBanState(f);}catch(e){return false;}}).slice(0,6);}catch(e){return[];}}
+function twoDay(){var f=forecast();var days={};f.forEach(function(x){var d=new Date(x.time);var k=d.toLocaleDateString('sv-SE');if(!days[k])days[k]=[];days[k].push(x);});return Object.keys(days).slice(0,2).map(function(k,i){var list=days[k];var hi=Math.max.apply(null,list.map(function(x){return n(x.temp);}));var lo=Math.min.apply(null,list.map(function(x){return n(x.temp);}));var mid=list[Math.floor(list.length/2)]||list[0]||{};return{label:i===0?'Ma':'Holnap',date:new Date(k).toLocaleDateString('hu-HU',{month:'long',day:'numeric'}),hi:hi,lo:lo,code:mid.code,wind:mid.wind,pressure:mid.pressure};});}
 function forecastCards(){var f=forecast().slice(0,10);if(!f.length)return '<div class="kph-empty">Nincs óránkénti előrejelzés. Nyomj GPS frissítést.</div>';return f.map(function(x){var d=new Date(x.time);var p=pressureTrend();return '<div class="kph-hour"><b>'+d.toLocaleTimeString('hu-HU',{hour:'2-digit',minute:'2-digit'})+'</b><div class="kph-hour-ico">'+icon(x.code,d)+'</div><strong>'+Math.round(n(x.temp))+'°</strong><span>↗ '+Math.round(n(x.wind))+' km/h</span><em>'+Math.round(n(x.pressure))+' hPa</em></div>';}).join('');}
 function dayRows(){var d=twoDay();if(!d.length)return '<div class="kph-empty small">Nincs 2 napos adat.</div>';return d.map(function(x){return '<div class="kph-day-row"><div><b>'+x.label+'</b><span>'+x.date+'</span></div><div class="kph-day-icon">'+icon(x.code,new Date())+'</div><strong>'+Math.round(x.hi)+'°<small>'+Math.round(x.lo)+'°</small></strong><ul><li>↗ '+Math.round(n(x.wind))+' km/h</li><li>◌ '+Math.round(n(x.pressure))+' hPa</li></ul></div>';}).join('');}
-function bannedHTML(){var list=bannedFish();if(!list.length)return '<div class="kph-ban-empty"><i class="ti ti-circle-check"></i><b>Nincs aktív tilalmi figyelmeztetés az adatbázis alapján.</b><span>A helyi horgászrend eltérhet, indulás előtt ellenőrizd.</span></div>';return '<div class="kph-ban-list">'+list.map(function(f){return '<div><i class="ti ti-fish-off"></i><span>'+esc(f.name||'Halfaj')+'</span><small>Aktív tilalom</small></div>';}).join('')+'</div>';} 
-function quickStats(){var d=db(), sessions=arr(d.sessions);var total=sessions.reduce(function(a,s){return a+(n(s.catchCount));},0);var weight=sessions.reduce(function(a,s){return a+(n(s.totalWeight));},0);var loc={};sessions.forEach(function(s){if(s.location)loc[s.location]=(loc[s.location]||0)+1;});var best=Object.entries(loc).sort(function(a,b){return b[1]-a[1];})[0];return{total:total,weight:weight,best:best?best[0]:'–',trips:sessions.length};}
-function render(){var page=document.getElementById('page-home');if(!page)return;var w=weather();var a=activity();var p=pressureTrend();var bp=bestPeriods();var dl=daylight();var moon=moonPhase();var lc=lastCatch();var qs=quickStats();var act=activeSession();page.classList.add('kph-home');page.innerHTML=''+
-'<section class="kph-hero" style="--kph-bg:url('+bg+')"><div class="kph-hero-bg"></div><div class="kph-hero-bg kph-hero-bg-b"></div><div class="kph-navline"><span><i class="ti ti-fish"></i> Vízparti Napló</span><div><button onclick="showPage&&showPage(\'home\')" class="active"><i class="ti ti-home"></i> Főmenü</button><button onclick="showPage&&showPage(\'sessions\')"><i class="ti ti-calendar-stats"></i> Napló</button><button onclick="showPage&&showPage(\'spotfinder\')"><i class="ti ti-map-pin"></i> Helyek</button><button onclick="showPage&&showPage(\'gear\')"><i class="ti ti-bike"></i> Felszerelés</button><button onclick="showPage&&showPage(\'baits\')"><i class="ti ti-ripple"></i> Csalik</button><button onclick="showPage&&showPage(\'stats\')"><i class="ti ti-chart-bar"></i> Statisztika</button></div></div>'+ 
-'<div class="kph-hero-main"><div><div class="kph-pill">Jelenlegi időjárás</div><div class="kph-weather-main"><div id="w-icon" class="kph-big-icon">'+(w?icon(w.weather_code,new Date()):'⛅')+'</div><div><div id="w-temp" class="kph-temp">'+(w?Math.round(n(w.temperature_2m))+'°C':'–°C')+'</div><h2 id="w-desc">'+esc(w?desc(w.weather_code):'GPS frissítés szükséges')+'</h2><p id="w-loc"><i class="ti ti-map-pin"></i> '+esc(place())+'</p><div class="kph-micro">↗ <span id="w-wind">'+(w?Math.round(n(w.wind_speed_10m))+' km/h '+dir(w.wind_direction_10m):'–')+'</span> · Páratartalom: <span id="w-hum">'+(w?w.relative_humidity_2m+'%':'–')+'</span> · Légnyomás: <span id="w-pres">'+(w?Math.round(n(w.surface_pressure))+' hPa':'–')+'</span><span id="w-feel" style="display:none">'+(w?Math.round(n(w.apparent_temperature))+'°C':'')+'</span></div></div></div><div class="kph-actions"><button onclick="fetchWeather&&fetchWeather(true)"><i class="ti ti-refresh"></i> Frissítés</button><button onclick="getLocation&&getLocation()"><i class="ti ti-current-location"></i> GPS helyzet</button></div></div>'+ 
-'<aside class="kph-side-weather"><div><i class="ti ti-calendar"></i> '+today()+'</div><div><i class="ti ti-clock"></i> '+nowTime()+'</div><div><i class="ti ti-map-pin"></i> '+esc(place())+'</div><button onclick="fetchWeather&&fetchWeather(true)"><i class="ti ti-refresh"></i></button><div class="kph-daylight"><b>Nappali áttekintés</b><span>🌅 '+dl.rise+' Napkelte</span><span>🌇 '+dl.set+' Napnyugta</span><em>Nyomás: '+p.label+(p.delta?(' ('+(p.delta>0?'+':'')+p.delta.toFixed(1)+' hPa)'):'')+'</em></div></aside></div>'+ 
-'<div id="weather-loading" style="display:none"></div><div id="weather-data" style="display:block"></div><div class="kph-forecast"><div class="kph-head"><b>Óránkénti előrejelzés</b><span>Hőmérséklet, szél és légnyomás</span></div><div id="forecast-grid" class="kph-hours">'+forecastCards()+'</div></div></section>'+ 
-'<section class="kph-grid two"><div class="kph-card"><h3>2 napos előrejelzés</h3>'+dayRows()+'<button class="kph-link" onclick="fetchWeather&&fetchWeather(true)">Részletes előrejelzés frissítése <i class="ti ti-chevron-right"></i></button></div><div class="kph-card"><h3>Legjobb horgász időszakok</h3><div class="kph-periods"><div><b>'+bp[0].t+'</b><span>'+bp[0].q+'</span><em>'+stars(bp[0].s)+'</em></div><div><b>'+bp[1].t+'</b><span>'+bp[1].q+'</span><em>'+stars(bp[1].s)+'</em></div></div>'+curveSvg(bp)+'<p>A halak aktivitását a légnyomás, hőmérséklet, szél, időjáráskód és napszak alapján becsüli.</p></div></section>'+ 
-'<section class="kph-grid three"><div class="kph-card moon"><h3>Hold fázis</h3><div class="kph-moon"><span></span><div><b>'+esc(moon.label)+'</b><strong>'+moon.pct+'%</strong></div></div><div class="kph-moon-times"><span>Telihold<br><b>~'+moonNext(moon.phase).full+' nap</b></span><span>Újhold<br><b>~'+moonNext(moon.phase).neww+' nap</b></span></div></div><div class="kph-card activity"><h3>Fejlettebb becslés</h3><div class="kph-ring" style="--p:'+a+'"><b>'+a+'</b><span>'+rateLabel(a)+'</span></div><p>'+advancedText(a,p,w)+'</p></div><div class="kph-card catch"><h3>Utolsó fogás</h3>'+(lc?'<div class="kph-catch-img">'+(lc.catch.photo?'<img src="'+esc(lc.catch.photo)+'">':'<i class="ti ti-fish"></i>')+'</div><div class="kph-catch-row"><b>'+esc(lc.catch.fish||'Fogás')+'</b><strong>'+esc(lc.catch.weight?lc.catch.weight+' kg':'')+'</strong></div><span>'+esc((lc.session.date||'')+' '+(lc.catch.time||''))+'</span><em>'+esc(lc.session.location||'')+'</em><button onclick="showPage&&showPage(\'sessions\')">Napló megnyitása <i class="ti ti-chevron-right"></i></button>':'<div class="kph-empty small">Még nincs fogás rögzítve.</div>')+'</div></section>'+ 
-'<section class="kph-grid bottom"><div class="kph-card bans"><h3>Aktuális tilalom alatt álló halak</h3>'+bannedHTML()+'</div><div class="kph-card activebox"><h3>Aktív horgászat</h3>'+(act?'<b>'+esc(act.location||'Aktív horgászat')+'</b><span>'+duration(act)+'</span><div class="kph-live"><div><small>Fogás</small><strong>'+n(act.catchCount)+' db</strong></div><div><small>Összsúly</small><strong>'+fmt(act.totalWeight,1)+' kg</strong></div></div><button onclick="window.kphOpenActiveSession&&window.kphOpenActiveSession()">Megnyitás</button>':'<p>Nincs aktív horgászat. Indíts új túrát, ha vízparton vagy.</p><button onclick="showPage&&showPage(\'new-session\')">Új horgászat indítása</button>')+'</div></section>'+ 
-'<section class="kph-quick"><button onclick="showPage&&showPage(\'new-session\')"><i class="ti ti-fish"></i><span>Fogás rögzítése</span></button><button onclick="showPage&&showPage(\'spotfinder\')"><i class="ti ti-map-pin-plus"></i><span>Új hely rögzítése</span></button><button onclick="showPage&&showPage(\'gear\')"><i class="ti ti-bike"></i><span>Felszerelés hozzáadása</span></button><button onclick="showPage&&showPage(\'baits\')"><i class="ti ti-ripple"></i><span>Csali hozzáadása</span></button></section>';
-try{if(typeof checkBans==='function')checkBans();}catch(e){}
-}
-function stars(s){var full=Math.round(s/20);var out='';for(var i=0;i<5;i++)out+=i<full?'★':'☆';return out;}
+function bannedHTML(){var list=bannedFish();if(!list.length)return '<div class="kph-ban-empty"><i class="ti ti-circle-check"></i><b>A tilalmakat a helyi horgászrendben ellenőrizd.</b></div>';return '<div class="kph-ban-list">'+list.map(function(f){return '<div><i class="ti ti-fish-off"></i><span>'+esc(f.name||'Halfaj')+'</span><small>Aktív tilalom</small></div>';}).join('')+'</div>';} 
 function rateLabel(a){return a>=82?'Kiváló':a>=68?'Jó':a>=50?'Közepes':'Gyenge';}
 function advancedText(a,p,w){var bits=[];bits.push('Aktivitás: '+rateLabel(a).toLowerCase()+'.');bits.push('Légnyomás: '+p.label+'.');if(w){bits.push('Szél: '+Math.round(n(w.wind_speed_10m))+' km/h.');bits.push('Érzet: '+Math.round(n(w.apparent_temperature))+'°C.');}return bits.join(' ');}
-function curveSvg(bp){return '<svg class="kph-curve" viewBox="0 0 500 130" preserveAspectRatio="none"><path d="M0 95 C80 92 105 22 160 36 C210 50 260 105 320 92 C380 80 390 28 440 38 C470 45 485 64 500 70" fill="none" stroke="url(#g)" stroke-width="4"/><defs><linearGradient id="g"><stop offset="0" stop-color="#27d3ff"/><stop offset=".5" stop-color="#ffe15a"/><stop offset="1" stop-color="#54f28a"/></linearGradient></defs><line x1="0" y1="104" x2="500" y2="104" stroke="rgba(255,255,255,.18)"/><text x="5" y="124">0:00</text><text x="160" y="124">6:00</text><text x="310" y="124">12:00</text><text x="440" y="124">18:00</text></svg>';}
-function injectCss(){if(document.getElementById('kph-css'))return;var s=document.createElement('style');s.id='kph-css';s.textContent='\
-:root{--kph-bg:#061917;--kph-card:rgba(8,36,33,.78);--kph-card2:rgba(16,54,50,.72);--kph-line:rgba(174,255,230,.14);--kph-text:#f3fff9;--kph-muted:rgba(230,255,248,.70);--kph-green:#5dff91;--kph-cyan:#2ed5ff;--kph-yellow:#ffd24d}body{background:#061917!important;color:var(--kph-text)!important}.sidebar,.top-bar,.sidebar-brand{background:rgba(5,22,21,.92)!important;border-color:rgba(174,255,230,.10)!important;color:var(--kph-text)!important}.brand-text .name,.top-bar-title{color:var(--kph-text)!important}.nav-item-side,.mn-item{color:rgba(230,255,248,.70)!important;border-radius:16px!important}.nav-item-side i,.mn-item i{color:rgba(230,255,248,.65)!important}.nav-item-side.active,.mn-item.active{background:linear-gradient(135deg,rgba(60,210,120,.22),rgba(46,213,255,.10))!important;color:#fff!important;border-color:rgba(93,255,145,.25)!important;box-shadow:0 10px 28px rgba(0,0,0,.18)!important}.nav-item-side.active i,.mn-item.active i{color:var(--kph-green)!important}.page-content{max-width:1420px!important}.kph-home{color:var(--kph-text);padding-bottom:20px}.kph-hero{position:relative;overflow:hidden;border:1px solid var(--kph-line);border-radius:34px;min-height:560px;padding:28px 28px 22px;box-shadow:0 28px 90px rgba(0,0,0,.35);background:#082420;margin-bottom:18px}.kph-hero-bg{position:absolute;inset:0;background:linear-gradient(90deg,rgba(4,22,20,.72),rgba(4,22,20,.20),rgba(4,22,20,.72)),var(--kph-bg);background-image:linear-gradient(90deg,rgba(4,22,20,.75),rgba(4,22,20,.16),rgba(4,22,20,.75)),var(--kph-bg);background-size:cover;background-position:center;filter:saturate(1.05);z-index:0}.kph-hero-bg-b{opacity:0;transition:opacity 1.4s ease}.kph-hero>*:not(.kph-hero-bg){position:relative;z-index:1}.kph-navline{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:54px}.kph-navline>span{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:900}.kph-navline>div{display:flex;gap:10px;flex-wrap:wrap}.kph-navline button{border:0;border-radius:18px;padding:12px 16px;background:rgba(255,255,255,.07);color:var(--kph-text);font-weight:850;display:flex;gap:8px;align-items:center}.kph-navline button.active{background:linear-gradient(135deg,rgba(93,255,145,.25),rgba(46,213,255,.14));box-shadow:0 12px 30px rgba(0,0,0,.24)}.kph-hero-main{display:grid;grid-template-columns:1fr 310px;gap:22px}.kph-pill{display:inline-flex;background:rgba(255,255,255,.11);border:1px solid rgba(255,255,255,.18);padding:9px 18px;border-radius:999px;margin-bottom:22px}.kph-weather-main{display:flex;align-items:center;gap:24px}.kph-big-icon{font-size:92px;filter:drop-shadow(0 8px 22px rgba(0,0,0,.25))}.kph-temp{font-size:clamp(76px,12vw,138px);font-weight:950;line-height:.82;letter-spacing:-.08em}.kph-weather-main h2{font-size:28px;margin:18px 0 8px}.kph-weather-main p,.kph-micro{color:var(--kph-muted);font-size:16px}.kph-actions{display:flex;gap:12px;margin-top:28px}.kph-actions button,.kph-side-weather button,.kph-link,.kph-card button{border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.10);color:var(--kph-text);border-radius:15px;padding:12px 18px;font-weight:850}.kph-side-weather{display:grid;gap:12px;align-content:start}.kph-side-weather>div,.kph-daylight{background:rgba(5,25,24,.58);border:1px solid rgba(255,255,255,.12);border-radius:22px;padding:15px 18px;backdrop-filter:blur(18px)}.kph-side-weather>button{width:52px;height:52px;justify-self:end;padding:0}.kph-daylight{display:grid;gap:9px}.kph-daylight b{margin-bottom:8px}.kph-daylight span,.kph-daylight em{color:var(--kph-muted);font-style:normal}.kph-forecast{margin-top:34px;background:rgba(5,25,24,.55);border:1px solid rgba(255,255,255,.12);border-radius:24px;padding:17px}.kph-head{display:flex;justify-content:space-between;gap:10px;margin-bottom:14px;text-transform:uppercase;letter-spacing:.08em}.kph-head span{color:var(--kph-muted);font-size:12px}.kph-hours{display:grid;grid-template-columns:repeat(10,1fr);gap:10px}.kph-hour{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:13px 10px;text-align:center}.kph-hour b{font-size:13px}.kph-hour-ico{font-size:34px;margin:10px 0}.kph-hour strong{font-size:28px;display:block}.kph-hour span,.kph-hour em{display:block;color:var(--kph-muted);font-size:12px;font-style:normal}.kph-grid{display:grid;gap:18px;margin-bottom:18px}.kph-grid.two{grid-template-columns:1fr 1fr}.kph-grid.three{grid-template-columns:1fr 1fr 1fr}.kph-grid.bottom{grid-template-columns:1.3fr .9fr}.kph-card{background:var(--kph-card);border:1px solid var(--kph-line);border-radius:24px;padding:22px;box-shadow:0 18px 48px rgba(0,0,0,.22);backdrop-filter:blur(18px)}.kph-card h3{text-transform:uppercase;letter-spacing:.08em;font-size:14px;color:var(--kph-muted);margin:0 0 16px}.kph-day-row{display:grid;grid-template-columns:minmax(96px,1fr) 56px 84px auto;align-items:center;gap:12px;border:1px solid var(--kph-line);border-radius:18px;padding:12px 16px;margin-bottom:10px}.kph-day-row>div:first-child b{display:block;font-size:15px;margin-bottom:2px}.kph-day-row span,.kph-day-row li{color:var(--kph-muted);font-size:13px}.kph-day-icon{font-size:42px}.kph-day-row strong{font-size:28px;color:#ff5f32}.kph-day-row small{display:block;color:#3b8cff}.kph-day-row ul{list-style:none;margin:0;padding:0;display:grid;gap:5px;justify-self:end;text-align:right;white-space:nowrap}.kph-periods{display:grid;grid-template-columns:1fr 1fr;text-align:center;gap:20px}.kph-periods b{display:block;font-size:17px}.kph-periods span{display:block;color:var(--kph-muted);margin:8px}.kph-periods em{color:var(--kph-yellow);font-style:normal;letter-spacing:3px}.kph-curve{width:100%;height:130px;margin:14px 0}.kph-curve text{fill:rgba(255,255,255,.65);font-size:13px}.kph-card p{color:var(--kph-muted);line-height:1.5}.kph-moon{display:flex;align-items:center;gap:22px}.kph-moon>span{width:102px;height:102px;border-radius:50%;background:radial-gradient(circle at 32% 30%,#fff,#b9b2a7 50%,#4f4d51 100%);box-shadow:0 0 34px rgba(255,255,255,.15)}.kph-moon b,.kph-moon strong{display:block}.kph-moon strong{font-size:34px}.kph-moon-times{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--kph-line);margin-top:24px;padding-top:15px;color:var(--kph-muted)}.kph-ring{--p:70;width:170px;height:170px;margin:auto;border-radius:50%;background:conic-gradient(var(--kph-green) calc(var(--p)*1%),rgba(255,255,255,.10) 0);display:grid;place-items:center;position:relative}.kph-ring:before{content:"";position:absolute;inset:14px;border-radius:50%;background:#0b2c28}.kph-ring b,.kph-ring span{position:relative;display:block;text-align:center}.kph-ring b{font-size:58px}.kph-ring span{color:var(--kph-muted)}.kph-catch-img{height:130px;border-radius:16px;background:rgba(255,255,255,.08);overflow:hidden;display:grid;place-items:center;font-size:50px}.kph-catch-img img{width:100%;height:100%;object-fit:cover}.kph-catch-row{display:flex;justify-content:space-between;margin-top:14px}.kph-catch-row b{font-size:20px}.kph-catch-row strong{color:var(--kph-green)}.kph-card.catch span,.kph-card.catch em{display:block;color:var(--kph-muted);font-style:normal;margin-top:6px}.kph-ban-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}.kph-ban-list div,.kph-ban-empty{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:15px;display:grid;gap:5px}.kph-ban-list i{color:#ff826b;font-size:25px}.kph-ban-list small,.kph-ban-empty span{color:var(--kph-muted)}.kph-live{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}.kph-live div{background:rgba(255,255,255,.07);border-radius:15px;padding:14px}.kph-live small{color:var(--kph-muted)}.kph-live strong{display:block;font-size:24px}.kph-quick{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}.kph-quick button{min-height:110px;border:1px solid var(--kph-line);border-radius:22px;background:linear-gradient(135deg,rgba(93,255,145,.16),rgba(255,210,77,.08));color:var(--kph-text);font-weight:850;display:grid;place-items:center;gap:8px}.kph-quick i{font-size:34px}.kph-empty{padding:24px;text-align:center;color:var(--kph-muted);grid-column:1/-1}.kph-empty.small{padding:14px;text-align:left}@media(max-width:1100px){.kph-hero-main,.kph-grid.two,.kph-grid.three,.kph-grid.bottom{grid-template-columns:1fr}.kph-hours{grid-template-columns:repeat(5,1fr)}.kph-navline{display:none}.kph-hero{border-radius:0;margin-left:-28px;margin-right:-28px}.kph-quick{grid-template-columns:1fr 1fr}}@media(max-width:620px){.kph-weather-main{align-items:flex-start}.kph-big-icon{font-size:60px}.kph-temp{font-size:78px}.kph-hours{grid-template-columns:repeat(2,1fr)}.kph-day-row{grid-template-columns:1fr auto auto;row-gap:8px}.kph-day-icon{font-size:34px}.kph-day-row strong{font-size:24px}.kph-day-row ul{grid-column:1/-1;display:flex;justify-content:space-between;text-align:left;border-top:1px solid var(--kph-line);padding-top:8px}.kph-periods,.kph-quick{grid-template-columns:1fr}.kph-actions{flex-direction:column}.kph-card{padding:18px}}';document.head.appendChild(s);}
-function install(){injectCss();if(!oldUpdateHome&&typeof window.updateHome==='function')oldUpdateHome=window.updateHome;if(!oldShowPage&&typeof window.showPage==='function')oldShowPage=window.showPage;if(oldUpdateHome&&!window.updateHome.__kph){window.updateHome=function(){try{oldUpdateHome.apply(this,arguments);}catch(e){}render();};window.updateHome.__kph=true;}if(oldShowPage&&!window.showPage.__kph){window.showPage=function(id,el){var r=oldShowPage.apply(this,arguments);if(id==='home')setTimeout(render,80);return r;};window.showPage.__kph=true;}var p=document.getElementById('page-home');if(p&&p.classList.contains('active')&&!p.querySelector('.kph-hero'))render();}
-setInterval(function(){install();},1200);
-setTimeout(install,400);setTimeout(install,1200);setTimeout(install,2600);
-function rotateBg(){
-  if(document.hidden)return;
-  var hero=document.querySelector('.kph-hero');
-  if(!hero||!hero.querySelector('.kph-hero-bg-b'))return;
-  var next=BGS[(bgIdx+1)%BGS.length];
-  var im=new Image();
-  im.onload=function(){
-    var h=document.querySelector('.kph-hero'),b=h&&h.querySelector('.kph-hero-bg-b');
-    if(!b)return;
-    bgIdx=(bgIdx+1)%BGS.length;bg=next;
-    b.style.backgroundImage='linear-gradient(90deg,rgba(4,22,20,.75),rgba(4,22,20,.16),rgba(4,22,20,.75)),url('+next+')';
-    b.style.opacity='1';
-    setTimeout(function(){
-      var h2=document.querySelector('.kph-hero');if(!h2)return;
-      h2.style.setProperty('--kph-bg','url('+next+')');
-      var b2=h2.querySelector('.kph-hero-bg-b');
-      if(b2){b2.style.transition='none';b2.style.opacity='0';void b2.offsetWidth;b2.style.transition='';}
-    },1500);
-  };
-  im.src=next;
+function clock(){
+  const el=document.querySelector('#trip-clock');
+  if(!el)return;
+  const seconds=Math.floor((Date.now()-Number(el.dataset.start))/1000);
+  el.textContent=Number.isFinite(seconds)&&seconds>=0?[Math.floor(seconds/3600),Math.floor(seconds/60)%60,seconds%60].map(x=>String(x).padStart(2,'0')).join(':'):'–';
 }
-setInterval(rotateBg,60000);
+function measure(v,unit){return v!=null&&v!==''&&Number.isFinite(+v)?Math.round(v)+unit:'–'}
+function render(){
+  const page=document.getElementById('page-home');
+  const log=db(), trips=arr(log.sessions), act=activeSession(), recent=lastCatch();
+  const data=act?[act]:trips;
+  const count=data.reduce((a,t)=>a+n(t.catchCount),0);
+  const kg=data.reduce((a,t)=>a+n(t.totalWeight),0);
+  const record=data.reduce((a,t)=>arr(t.catches).reduce((m,c)=>Math.max(m,n(c.weight)),a),0);
+  const weight=v=>v?v.toLocaleString('hu-HU',{maximumFractionDigits:3})+' kg':'–';
+  const w=weather(),moon=moonPhase(),bp=forecast().length?bestPeriods():[],dl=daylight();
+  const open=page.querySelector('details')?.open;
+  const pic=recent?.catch.photo;
+  const start=act?Date.parse(act.date+'T'+act.startTime):0;
+  const placeName=act?.place?.name||act?.watertype||'';
+  page.classList.add('kph-home');
+  page.innerHTML=`
+   <div class="lake-dash">
+    <div class="lake-first">
+     <button class="lake-cover" id="trip-open">
+      <span class="lake-chip">${act?'Aktív túra':'Áttekintés'}</span>
+      <strong>${esc(act?.location||'Horgásznapló')}</strong>
+      <span class="lake-meta">${act?'<i class="ti ti-clock"></i><span id="trip-clock" data-start="'+start+'"></span>'+(placeName?'<i class="ti ti-map-pin"></i>'+esc(placeName):''):'<i class="ti ti-calendar"></i>'+today()}</span>
+      <span class="lake-values">
+       <span><b>${count} db</b>Fogás</span>
+       <span><b>${weight(kg)}</b>Összsúly</span>
+       <span><b>${weight(record)}</b>Legnagyobb</span>
+      </span>
+     </button>
+     <button id="lake-add"><i class="ti ti-circle-plus"></i>${act?'Fogás rögzítése':'Új túra indítása'}</button>
+    </div>
+    <div class="lake-second">
+     <button class="lake-weather" id="lake-forecast" aria-label="Időjárás részletei">
+      <span><i class="ti ti-cloud"></i><b id="w-temp">${measure(w?.temperature_2m,'°C')}</b><small id="w-desc">${esc(w?desc(w.weather_code):'Időjárás')}</small></span>
+      <span><i class="ti ti-wind"></i><b id="w-wind">${measure(w?.wind_speed_10m,' km/h')}</b><small>Szél</small></span>
+      <span><i class="ti ti-gauge"></i><b id="w-pres">${measure(w?.pressure_msl??w?.surface_pressure,' hPa')}</b><small>Légnyomás</small></span>
+     </button>
+     <div class="lake-title"><b>Legutóbbi fogás</b><button data-go="sessions">Napló <i class="ti ti-chevron-right"></i></button></div>
+     <button class="lake-recent" id="last-fish">
+      ${typeof pic==='string'&&/^(data:image|https?:|blob:)/.test(pic)?'<img alt="" src="'+esc(pic)+'">':'<i class="ti ti-fish"></i>'}
+      <span><b>${esc(recent?.catch.fish|| (recent?'Fogás':'Még nincs fogás'))}</b>
+      <small>${recent?esc([recent.catch.time,recent.catch.bait].filter(Boolean).join(' · ')||recent.session.date):'A rögzített halak itt jelennek meg.'}</small></span>
+      <b>${recent?weight(n(recent.catch.weight)):''}</b><i class="ti ti-chevron-right"></i>
+     </button>
+     <details class="lake-info" ${open?'open':''}>
+      <summary><i class="ti ti-cloud-sun"></i> Időjárás és előrejelzés <i class="ti ti-chevron-down"></i></summary>
+      <div id="kp-weather-refresh-indicator"></div>
+      <p><span id="w-icon">${w?icon(w.weather_code,new Date()):''}</span> <span id="w-loc">${esc(w?place():'Nincs friss időjárási adat')}</span></p>
+      <p>Páratartalom <span id="w-hum">${measure(w?.relative_humidity_2m,'%')}</span> · Hőérzet <span id="w-feel">${measure(w?.apparent_temperature,'°C')}</span></p>
+      <button onclick="fetchWeather(true).catch(()=>{})"><i class="ti ti-current-location"></i> GPS és időjárás frissítése</button>
+      <div id="forecast-grid">${forecastCards()}</div>${dayRows()}
+      <p>Becsült napkelte ${dl.rise} · napnyugta ${dl.set}</p>
+      <p>${esc(moon.label)} · ${moon.pct}% · Telihold kb. ${moonNext(moon.phase).full} nap múlva</p>
+      ${w?'<p>Becsült halaktivitás · '+advancedText(activity(),pressureTrend(),w)+'</p>':''}
+      ${bp.map(x=>'<p>'+esc(x.t)+' · '+esc(x.q)+'</p>').join('')}
+     </details>
+     <section class="kph-card bans"><h3>Aktuális tilalom alatt álló halak</h3>${bannedHTML()}</section>
+     <button class="kp-auto-backup" data-go="github-sync"></button>
+    </div>
+   </div>`;
+  page.querySelector('#lake-add').onclick=()=>act?addActiveCatch(act.id):showPage('new-session');
+  page.querySelector('#trip-open').onclick=()=>act?openSessionDetail(act.id):showPage('sessions');
+  page.querySelector('#last-fish').onclick=()=>recent?openSessionDetail(recent.session.id):showPage('sessions');
+  page.querySelector('#lake-forecast').onclick=()=>{
+    const info=page.querySelector('details');
+    info.open=!info.open;
+    if(info.open)info.scrollIntoView({block:'nearest'});
+  };
+  clock();
+  window.kpExtraSix?.backup();
+}
+window.updateHome=render;
+render();
+setInterval(clock,1000);
 })();

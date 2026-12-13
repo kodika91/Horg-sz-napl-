@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Vízparti Napló</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#061917">
-<link rel="icon" href="assets/icon.svg">
-<link rel="apple-touch-icon" href="assets/icon.svg">
+<meta name="theme-color" content="#0b1427">
+<link rel="icon" href="assets/jel.svg">
+<link rel="apple-touch-icon" href="assets/jel.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<link rel="stylesheet" href="assets/ikon.css">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 /* ── DESIGN TOKENS ───────────────────────────────────────────── */
@@ -2551,8 +2551,25 @@ textarea.form-input,
 <link id="v18-image-manager-css" rel="stylesheet" href="assets/v1-image-manager-v18.css">
 <link id="kp-premium-ui-css" rel="stylesheet" href="assets/kp-premium-ui.css">
 <link id="kp-labels-uniform-css" rel="stylesheet" href="assets/kp-mod-labels-uniform.css">
+<link rel="stylesheet" href="assets/alkony.css">
 </head>
 <body>
+<header id="lake-head">
+ <button data-go="home" aria-label="Vízparti Napló kezdőlap"><img src="assets/jel.svg" alt="">Vízparti Napló</button>
+ <button data-go="settings" aria-label="Beállítások"><i class="ti ti-settings"></i></button>
+</header>
+<nav id="lake-tabs" aria-label="Főmenü">
+ <button data-go="home"><i class="ti ti-home"></i>Kezdőlap</button>
+ <button data-go="sessions"><i class="ti ti-book"></i>Napló</button>
+ <button data-go="spotfinder"><i class="ti ti-map-pin"></i>Helyek</button>
+ <button data-go="stats"><i class="ti ti-chart-bar"></i>Statisztika</button>
+ <button data-go="more" aria-haspopup="dialog"><i class="ti ti-dots"></i>Több</button>
+</nav>
+<dialog id="lake-menu" aria-label="További oldalak">
+ <div><b>További oldalak</b><button data-go="close" aria-label="Bezárás"><i class="ti ti-x"></i></button></div>
+ <section></section>
+</dialog>
+
 
 <div class="app-layout">
 
@@ -7100,9 +7117,9 @@ function sessionExportHTML(s){
   const feedingEvents=(s.feedingLog||[]);
   return `<!doctype html><html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vízparti Napló</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#061917">
-<link rel="icon" href="assets/icon.svg">
-<link rel="apple-touch-icon" href="assets/icon.svg"><style>
+<meta name="theme-color" content="#0b1427">
+<link rel="icon" href="assets/jel.svg">
+<link rel="apple-touch-icon" href="assets/jel.svg"><style>
     *{box-sizing:border-box}body{font-family:Arial,Helvetica,sans-serif;background:#f3efe7;color:#2a2018;margin:0;padding:28px;line-height:1.35}.sheet{max-width:1040px;margin:auto;background:#fff;border-radius:22px;box-shadow:0 12px 36px rgba(54,38,18,.14);overflow:hidden}.hero{background:linear-gradient(135deg,#2c6e7a,#3a8a99);color:#fff;padding:28px 32px}.hero h1{margin:0 0 10px;font-size:30px;letter-spacing:.01em}.hero-sub{display:flex;flex-wrap:wrap;gap:9px}.tag{display:inline-flex;align-items:center;gap:5px;padding:7px 11px;border-radius:999px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);font-size:13px;font-weight:700}.content{padding:26px 30px}.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}.kpi{border:1px solid #e6dccd;border-radius:16px;padding:14px;background:#faf8f4}.kpi .lbl{font-size:11px;color:#8c735a;text-transform:uppercase;letter-spacing:.09em;font-weight:700}.kpi .val{font-size:24px;font-weight:800;color:#2c6e7a;margin-top:4px}.section{border:1px solid #e3d8c8;border-radius:18px;background:#fff;margin:14px 0;padding:18px;break-inside:avoid;page-break-inside:avoid}.section.alt{background:#faf8f4}.section h2{font-size:14px;margin:0 0 14px;color:#7a5230;text-transform:uppercase;letter-spacing:.12em}.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}.three{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}table{width:100%;border-collapse:collapse}th,td{padding:8px 7px;border-bottom:1px solid #eee6dc;text-align:left;vertical-align:top}th{width:42%;color:#6b5840;font-size:12px;text-transform:uppercase;letter-spacing:.04em}td{font-size:13px}.muted{color:#8c735a;font-size:13px}.timeline{display:grid;gap:10px}.item{display:grid;grid-template-columns:72px 1fr;gap:12px;border:1px solid #eadfce;border-radius:14px;padding:12px;background:#fff}.time{font-weight:800;color:#2c6e7a}.item-title{font-weight:800}.note{color:#6b5840;margin-top:4px;font-size:13px}.catch-table th{width:auto}.photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}.photo-card{border:1px solid #e0d6c7;border-radius:14px;overflow:hidden;background:#fff}.photo-card img{display:block;width:100%;height:130px;object-fit:cover}.photo-cap{padding:9px 10px}.photo-title{font-size:13px;font-weight:800}.photo-meta{font-size:11px;color:#8c735a;margin-top:3px}.point-grid{display:grid;gap:10px}.point{border:1px solid #e6dccd;border-radius:14px;padding:12px;background:#fff}.footer{font-size:11px;color:#9a8064;text-align:center;margin-top:18px}.no-print{float:right;margin:18px 22px 0 0;padding:10px 14px;border-radius:12px;border:1px solid #d8ccb9;background:#fff;cursor:pointer;font-weight:700;color:#2c6e7a}@media print{body{background:#fff;padding:0}.sheet{box-shadow:none;border-radius:0}.no-print{display:none}.hero{print-color-adjust:exact;-webkit-print-color-adjust:exact}.section{break-inside:avoid;page-break-inside:avoid}.photo-card img{height:110px}}@media(max-width:760px){body{padding:0}.sheet{border-radius:0}.content{padding:18px}.kpi-grid,.two,.three{grid-template-columns:1fr}.item{grid-template-columns:1fr}.hero{padding:24px 20px}}
   
 /* v26.4 mobil hotfix: iPhone dátum/idő mezők és halfaj-lista */
@@ -7805,8 +7822,23 @@ function githubNormalizeConfig(cfg){
   out.token=String(out.token||'').trim();
   return out;
 }
-function githubLoadConfig(){try{return githubNormalizeConfig(JSON.parse(localStorage.getItem(GITHUB_SYNC_KEY)||'{}'));}catch{return githubDefaultConfig();}}
-function githubStoreConfig(cfg){localStorage.setItem(GITHUB_SYNC_KEY, JSON.stringify(githubNormalizeConfig(cfg)));}
+function githubLoadConfig(){
+  for(const key of [GITHUB_SYNC_KEY,'kapaspont_github_sync','horgaszpro_github_sync']){
+    const raw=localStorage.getItem(key);
+    if(raw)try{return githubNormalizeConfig(JSON.parse(raw))}catch(e){console.warn('Hibás GitHub beállítás',key)}
+  }
+  return githubDefaultConfig();
+}
+function githubStoreConfig(cfg){
+  const c=githubNormalizeConfig(cfg);
+  localStorage.setItem(GITHUB_SYNC_KEY,JSON.stringify(c));
+  if(c.token)localStorage.setItem('v18_github_token',c.token);
+  else localStorage.removeItem('v18_github_token');
+  for(const k of ['owner','repo','root','branch','token']){
+    const input=document.getElementById('kp-ss-'+k);
+    if(input)input.value=c[k];
+  }
+}
 function githubLog(msg){
   const el=document.getElementById('github-log');
   const line='['+new Date().toLocaleTimeString('hu-HU',{hour:'2-digit',minute:'2-digit',second:'2-digit'})+'] '+msg;
@@ -7866,7 +7898,10 @@ function githubSaveConfig(){
 }
 function githubClearConfig(){
   if(!confirm('Törlöd a GitHub kapcsolatot és a helyben tárolt tokent erről az eszközről?'))return;
-  localStorage.removeItem(GITHUB_SYNC_KEY); renderGithubSync(); showToast('GitHub kapcsolat törölve.'); githubLog('GitHub kapcsolat törölve erről az eszközről.');
+  clearTimeout(githubAutoTimer);
+  [GITHUB_SYNC_KEY,'kapaspont_github_sync','horgaszpro_github_sync','v18_github_token'].forEach(k=>localStorage.removeItem(k));
+  document.getElementById('kp-simple-settings-panel')?.remove();
+  renderGithubSync(); showToast('GitHub kapcsolat törölve.'); githubLog('GitHub kapcsolat törölve erről az eszközről.');
 }
 function githubToggleAuto(){const cfg=githubLoadConfig(); cfg.auto=!cfg.auto; githubStoreConfig(cfg); renderGithubSync(); showToast(cfg.auto?'Automatikus GitHub mentés bekapcsolva.':'Automatikus GitHub mentés kikapcsolva.');}
 function githubScheduleAutoBackup(){
@@ -7991,6 +8026,7 @@ function toast(m){showToast(m);}
 <script id="kp-mod-settings-modern" src="assets/kp-mod-settings-modern.js"></script>
 <script id="kp-mod-stability-v2" src="assets/kp-mod-stability-v2.js"></script>
 <script id="kp-mod-extra-six" src="assets/kp-mod-extra-six.js"></script>
+<script src="assets/navigation.js"></script>
 <script>
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'})

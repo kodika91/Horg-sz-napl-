@@ -1,0 +1,174 @@
+/* MIT License
+
+Copyright (c) 2020-2023 Paweł Kuna
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+ */
+@font-face{font-family:tabler-icons;src:url(naplo.woff) format('woff');font-display:swap}
+.ti{font-family:"tabler-icons" !important;speak:none;font-style:normal;font-weight:normal;font-variant:normal;text-transform:none;line-height:1;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.ti-adjustments:before{content:"\ea03"}
+.ti-alert-circle:before{content:"\ea05"}
+.ti-alert-triangle:before{content:"\ea06"}
+.ti-anchor:before{content:"\eb76"}
+.ti-archive:before{content:"\ea0b"}
+.ti-arrow-left:before{content:"\ea19"}
+.ti-arrow-right:before{content:"\ea1f"}
+.ti-backpack:before{content:"\ef47"}
+.ti-ban:before{content:"\ea2e"}
+.ti-basket:before{content:"\ebe1"}
+.ti-bell:before{content:"\ea35"}
+.ti-bike:before{content:"\ea36"}
+.ti-bolt:before{content:"\ea38"}
+.ti-book:before{content:"\ea39"}
+.ti-bowl:before{content:"\f4fa"}
+.ti-box:before{content:"\ea45"}
+.ti-brand-github:before{content:"\ec1c"}
+.ti-briefcase:before{content:"\ea46"}
+.ti-bucket:before{content:"\ea47"}
+.ti-building-cottage:before{content:"\ee1b"}
+.ti-calendar:before{content:"\ea53"}
+.ti-calendar-month:before{content:"\fd2f"}
+.ti-calendar-stats:before{content:"\ee20"}
+.ti-camera:before{content:"\ea54"}
+.ti-category:before{content:"\f1f6"}
+.ti-chair-director:before{content:"\f2d5"}
+.ti-chart-bar:before{content:"\ea59"}
+.ti-chart-dots-3:before{content:"\f098"}
+.ti-chart-line:before{content:"\ea5c"}
+.ti-chart-pie:before{content:"\ea5d"}
+.ti-check:before{content:"\ea5e"}
+.ti-checkup-list:before{content:"\ef5a"}
+.ti-chevron-down:before{content:"\ea5f"}
+.ti-chevron-right:before{content:"\ea61"}
+.ti-circle:before{content:"\ea6b"}
+.ti-circle-check:before{content:"\ea67"}
+.ti-circle-dashed:before{content:"\ed27"}
+.ti-circle-dot:before{content:"\efb1"}
+.ti-circle-plus:before{content:"\ea69"}
+.ti-circle-x:before{content:"\ea6a"}
+.ti-clock:before{content:"\ea70"}
+.ti-clock-play:before{content:"\f549"}
+.ti-cloud:before{content:"\ea76"}
+.ti-cloud-check:before{content:"\f84d"}
+.ti-cloud-download:before{content:"\ea71"}
+.ti-cloud-fog:before{content:"\ecd9"}
+.ti-cloud-off:before{content:"\ed3e"}
+.ti-cloud-rain:before{content:"\ea72"}
+.ti-cloud-storm:before{content:"\ea74"}
+.ti-cloud-up:before{content:"\f85c"}
+.ti-cloud-upload:before{content:"\ea75"}
+.ti-compass:before{content:"\ea79"}
+.ti-current-location:before{content:"\ecef"}
+.ti-database:before{content:"\ea88"}
+.ti-database-export:before{content:"\ee6e"}
+.ti-database-import:before{content:"\ee6f"}
+.ti-device-floppy:before{content:"\eb62"}
+.ti-dots:before{content:"\ea95"}
+.ti-download:before{content:"\ea96"}
+.ti-droplet:before{content:"\ea97"}
+.ti-edit:before{content:"\ea98"}
+.ti-eye:before{content:"\ea9a"}
+.ti-file-description:before{content:"\f028"}
+.ti-file-spreadsheet:before{content:"\f03e"}
+.ti-filter:before{content:"\eaa5"}
+.ti-fish:before{content:"\ef2b"}
+.ti-fish-hook:before{content:"\f1f9"}
+.ti-fish-off:before{content:"\f12b"}
+.ti-flag-check:before{content:"\fb8c"}
+.ti-flask:before{content:"\ebd2"}
+.ti-focus:before{content:"\eb8d"}
+.ti-focus-centered:before{content:"\f02a"}
+.ti-gauge:before{content:"\eab1"}
+.ti-git-branch:before{content:"\eab2"}
+.ti-grid-dots:before{content:"\eaba"}
+.ti-hash:before{content:"\eabc"}
+.ti-heart:before{content:"\eabe"}
+.ti-history:before{content:"\ebea"}
+.ti-home:before{content:"\eac1"}
+.ti-infinity:before{content:"\eb69"}
+.ti-info-circle:before{content:"\eac5"}
+.ti-key-off:before{content:"\f14b"}
+.ti-layers-intersect:before{content:"\eac9"}
+.ti-layers-subtract:before{content:"\eaca"}
+.ti-leaf:before{content:"\ed4f"}
+.ti-line:before{content:"\ec40"}
+.ti-link:before{content:"\eade"}
+.ti-list:before{content:"\eb6b"}
+.ti-list-check:before{content:"\eb6a"}
+.ti-list-details:before{content:"\ef40"}
+.ti-map:before{content:"\eae9"}
+.ti-map-2:before{content:"\eae7"}
+.ti-map-pin:before{content:"\eae8"}
+.ti-map-pin-plus:before{content:"\f956"}
+.ti-map-search:before{content:"\ef82"}
+.ti-maximize:before{content:"\eaea"}
+.ti-minimize:before{content:"\eaf1"}
+.ti-minus:before{content:"\eaf2"}
+.ti-mist:before{content:"\ec30"}
+.ti-moon:before{content:"\eaf8"}
+.ti-mountain:before{content:"\ef97"}
+.ti-navigation:before{content:"\f2c8"}
+.ti-note:before{content:"\eb6d"}
+.ti-notebook:before{content:"\eb96"}
+.ti-pencil:before{content:"\eb04"}
+.ti-photo:before{content:"\eb0a"}
+.ti-photo-edit:before{content:"\f360"}
+.ti-photo-off:before{content:"\ecf6"}
+.ti-photo-plus:before{content:"\f363"}
+.ti-photo-scan:before{content:"\fca8"}
+.ti-photo-x:before{content:"\f367"}
+.ti-plant:before{content:"\ed50"}
+.ti-player-play:before{content:"\ed46"}
+.ti-player-record:before{content:"\ed47"}
+.ti-plug-connected:before{content:"\f00a"}
+.ti-plus:before{content:"\eb0b"}
+.ti-printer:before{content:"\eb0e"}
+.ti-refresh:before{content:"\eb13"}
+.ti-replace:before{content:"\ebc7"}
+.ti-ripple:before{content:"\ed82"}
+.ti-route:before{content:"\eb17"}
+.ti-ruler:before{content:"\eb1a"}
+.ti-ruler-measure:before{content:"\f291"}
+.ti-scale:before{content:"\ebc2"}
+.ti-search:before{content:"\eb1c"}
+.ti-settings:before{content:"\eb20"}
+.ti-shield-check:before{content:"\eb22"}
+.ti-shield-lock:before{content:"\ed58"}
+.ti-snowflake:before{content:"\ec0b"}
+.ti-sparkles:before{content:"\f6d7"}
+.ti-star:before{content:"\eb2e"}
+.ti-star-filled:before{content:"\f6a6"}
+.ti-storm:before{content:"\f24c"}
+.ti-sun:before{content:"\eb30"}
+.ti-target-arrow:before{content:"\f51a"}
+.ti-temperature:before{content:"\eb38"}
+.ti-tool:before{content:"\eb40"}
+.ti-tools-kitchen-2:before{content:"\eeff"}
+.ti-trash:before{content:"\eb41"}
+.ti-tree:before{content:"\ef01"}
+.ti-trending-down:before{content:"\eb42"}
+.ti-trending-up:before{content:"\eb43"}
+.ti-trophy:before{content:"\eb45"}
+.ti-upload:before{content:"\eb47"}
+.ti-wave-sine:before{content:"\ecd4"}
+.ti-waves-electricity:before{content:"\fcc5"}
+.ti-weight:before{content:"\f589"}
+.ti-wifi-off:before{content:"\ecfa"}
+.ti-wind:before{content:"\ec34"}
+.ti-world:before{content:"\eb54"}
+.ti-x:before{content:"\eb55"}

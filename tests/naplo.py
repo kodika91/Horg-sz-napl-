@@ -25,6 +25,22 @@ with sync_playwright() as pw:
         p.wait_for_timeout(170)
         assert ev('document.querySelector(".page.active")?.id')=='page-'+page,page
         assert ev('document.body.scrollWidth')<=430,page
+    p.set_default_timeout(4000)
+    p.click('#lake-tabs [data-go="home"]')
+    p.click('#lake-add')
+    assert ev('document.querySelector(".page.active").id')=='page-new-session'
+    for name in ['gear','baits','map','locations','extra-six','settings','github-sync','export','fish']:
+        p.click('#lake-tabs [data-go="more"]')
+        p.click('#lake-menu [data-go="'+name+'"]')
+        p.wait_for_timeout(220)
+        assert ev('document.querySelector(".page.active")?.id')=='page-'+name,name
+    p.click('#lake-tabs [data-go="home"]')
+    p.click('#lake-forecast')
+    assert ev('document.querySelector(".lake-info").open')
+    p.click('#lake-forecast')
+    assert not ev('document.querySelector(".lake-info").open')
+    assert ev("document.fonts.check('16px tabler-icons')")
+    print('Mobile menu and forecast OK')
     print('Navigation OK')
     ev("""()=>{
       showPage('new-session');
@@ -46,7 +62,11 @@ with sync_playwright() as pw:
       saveSessionCatch(0);
     }""")
     assert trip()['totalWeight']==9 and trip()['catches'][0]['id']==s['catches'][0]['id']
-    ev('addActiveCatch(getDB().sessions[0].id)')
+    p.click('#lake-tabs [data-go="home"]')
+    assert ev("document.querySelector('#lake-add').innerText").strip()=='Fogás rögzítése'
+    p.click('#lake-add')
+    assert p.locator('#ac-fish').is_visible()
+
     p.wait_for_timeout(850)
     assert len(trip()['catches'])==2
     ev("""()=>{
@@ -103,6 +123,12 @@ with sync_playwright() as pw:
     assert ev('githubSyncNow()')
     assert ev("apicalls.filter(x=>x[1]==='PUT').length")==3
     assert ev("JSON.parse(atob(JSON.parse(apicalls.at(-3)[2]).content)).sessions[0].catches[0].photo")==photo
+    for width in [320,390,430,1366]:
+        p.set_viewport_size({'width':width,'height':844})
+        p.click('#lake-tabs [data-go="home"]')
+        p.wait_for_timeout(300)
+        assert ev('document.body.scrollWidth')<=width
+        assert ev("document.querySelector('#lake-add').getBoundingClientRect().bottom")<800
     assert not errors,errors
     print('Invalid import, merge, rollback and mock backup OK')
     browser.close()
