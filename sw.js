@@ -1,4 +1,4 @@
-const CACHE = 'kp-naplo-20261213-4';
+const CACHE = 'kp-naplo-20261213-5';
 const FILES = [
   "./assets/marker-icon.png","./assets/marker-icon-2x.png","./assets/marker-shadow.png","./assets/leaflet.css","./assets/leaflet.js",
   "./index.html",
@@ -59,12 +59,18 @@ const FILES = [
 const paths = new Set(FILES.map(path => new URL(path,self.registration.scope).href));
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE).then(cache =>
-    cache.addAll(FILES.map(path=>new Request(path,{cache:'reload'})))));
+    Promise.all(FILES.map(async path=>{
+      const url=new URL(path,self.registration.scope);
+      url.searchParams.set('kiadas',CACHE);
+      const response=await fetch(url,{cache:'reload'});
+      if(!response.ok)throw Error(path);
+      await cache.put(path,response);
+    }))).then(()=>self.skipWaiting()));
 });
 self.addEventListener('activate',event=>{
   event.waitUntil(caches.keys().then(keys=>Promise.all(keys
     .filter(key=>key!==CACHE && /^kp-(naplo-|(?:shell|runtime)-kp-sw-)/.test(key))
-    .map(key=>caches.delete(key)))));
+    .map(key=>caches.delete(key)))).then(()=>self.clients.claim()));
 });
 self.addEventListener('fetch',event=>{
   const req=event.request;

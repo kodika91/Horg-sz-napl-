@@ -2555,7 +2555,7 @@ textarea.form-input,
 </head>
 <body>
 <header id="lake-head">
- <button data-go="home" aria-label="Vízparti Napló kezdőlap"><img src="assets/jel.svg" alt="">Vízparti Napló</button>
+ <button data-go="home" aria-label="Vízparti Napló kezdőlap"><img src="assets/jel.svg" alt="">Vízparti Napló <small style="font:700 12px system-ui;color:#ffab68;letter-spacing:0">V5</small></button>
  <button data-go="settings" aria-label="Beállítások"><i class="ti ti-settings"></i></button>
 </header>
 <nav id="lake-tabs" aria-label="Főmenü">
@@ -3470,7 +3470,7 @@ textarea.form-input,
             <div class="section-label">Az alkalmazásról</div>
             <div class="setting-row">
               <div class="setting-icon" style="background:var(--water-bg);color:var(--water)"><i class="ti ti-fish"></i></div>
-              <div class="setting-info"><div class="setting-name">Vízparti Napló</div><div class="setting-sub">2026.12.13 · 4. kiadás · kg, cm</div></div>
+              <div class="setting-info"><div class="setting-name">Vízparti Napló</div><div class="setting-sub">2026.12.13 · 5. kiadás · kg, cm</div></div>
             </div>
             <div class="setting-row">
               <div class="setting-icon" style="background:var(--moss-bg);color:var(--moss)"><i class="ti ti-database"></i></div>
@@ -3482,7 +3482,7 @@ textarea.form-input,
             </div>
             <div class="setting-row">
               <div class="setting-icon fancy-icon" style="background:rgba(122,82,48,0.1);color:var(--bark)"><i class="ti ti-history"></i></div>
-              <div class="setting-info"><div class="setting-name">Verziókövetés</div><div class="setting-sub">v2026.12.13.4</div></div>
+              <div class="setting-info"><div class="setting-name">Verziókövetés</div><div class="setting-sub">v2026.12.13.5</div></div>
             </div>
           </div>
         </div>
@@ -4036,7 +4036,7 @@ textarea.form-input,
 // ADATBÁZIS
 // ═══════════════════════════════════════════════════════════════
 const APP_NAME='KapásPont';
-const APP_VERSION='v2026.12.13.4';
+const APP_VERSION='v2026.12.13.5';
 const APP_RELEASE='Vízparti Napló';
 const DB_KEY='horgaszpro_v0230';
 const LEGACY_DB_KEYS=['horgaszpro_v1','horgaszpro_v020','horgaszpro_v030','horgaszpro_v040','horgaszpro_v050','horgaszpro_v060','horgaszpro_v061','horgaszpro_v070','horgaszpro_v071','horgaszpro_v080','horgaszpro_v090','horgaszpro_v0100','horgaszpro_v0120','horgaszpro_v0130','horgaszpro_v0140','horgaszpro_v0150','horgaszpro_v0160','horgaszpro_v0170','horgaszpro_v0180','horgaszpro_v0190','horgaszpro_v0200','horgaszpro_v0210','horgaszpro_v0220'];
@@ -8031,7 +8031,7 @@ function toast(m){showToast(m);}
 <script src="assets/navigation.js"></script>
 <script>
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'})
+  navigator.serviceWorker.register('./sw.js?kiadas=20261213-5',{updateViaCache:'none'})
     .catch(error=>console.warn('Offline indítás nem elérhető',error));
 }
 </script>

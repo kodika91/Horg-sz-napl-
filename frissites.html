@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="hu">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vízparti Napló · Frissítés</title>
+<style>
+body{margin:0;min-height:100svh;display:grid;place-items:center;background:#0b1427;color:#fff;font:16px/1.5 system-ui}main{max-width:380px;margin:18px;padding:24px;border-radius:20px;background:#17253e}h1{font-size:24px;margin:0}p{color:#c8d6ea}button{background:#ff913e;font:700 16px system-ui;padding:14px;border:none;border-radius:12px;width:100%;color:#0b1427}small{color:#ffac68}
+</style>
+<main><small>VÍZPARTI NAPLÓ</small>
+<h1>Az alkalmazás frissítése</h1>
+<p id="status" role="status">Az új felület betöltése folyamatban. A helyi napló és a képek megmaradnak.</p>
+<button hidden onclick="location.reload()">Újrapróbálom</button></main>
+<script>
+(async()=>{
+ const sw=navigator.serviceWorker;
+ const version='20261213-5';
+ const start=new URL('./?v='+version,location.href);
+ const fail=()=>{
+   document.getElementById('status').textContent='A frissítés nem fejeződött be. Ellenőrizd az internetkapcsolatot, majd próbáld újra Safariban.';
+   document.querySelector('button').hidden=false;
+ };
+ const timer=setTimeout(fail,60000);
+ try{
+   if(sw){
+     const registration=await sw.register('./sw.js?kiadas='+version,{updateViaCache:'none'});
+     for(;;){
+       if(!registration.installing&&!registration.waiting&&registration.active?.state==='activated'&&sw.controller===registration.active){
+         const response=await fetch('./index.html',{cache:'no-store'});
+         if(response.ok&&(await response.text()).match(/>V[0-9]+<\/small>/))break;
+         if(registration.active.scriptURL.includes(version))throw Error('Verzióeltérés');
+       }
+       await new Promise(resolve=>setTimeout(resolve,200));
+     }
+   }
+   clearTimeout(timer);
+   location.replace(start.href);
+ }catch(e){console.warn(String(e));clearTimeout(timer);fail()}
+})();
+</script>
+</html>
