@@ -81,7 +81,8 @@ with sync_playwright() as pw:
     }""")
     assert trip()['catchCount']==6 and trip()['totalWeight']==13
     print('Trip, zero temperature, equal catches, editing and quick catch OK')
-    p.click('#lake-tabs [data-go="stats"]')
+    p.click('#lake-tabs [data-go="sessions"]')
+    p.click('#shore-journal [data-go="stats"]')
     assert p.locator('#lake-record').inner_text().endswith('2,50 kg'),p.locator('#lake-record').inner_text()
     assert p.locator('.lake-bars i').count()==12
     assert p.locator('.lake-bars b').nth(6).inner_text()=='6'
@@ -173,7 +174,7 @@ with sync_playwright() as pw:
         p.click('#lake-tabs [data-go="home"]')
         p.wait_for_timeout(300)
         assert ev('document.body.scrollWidth')<=width
-        assert ev("document.querySelector('#lake-add').getBoundingClientRect().bottom")<800
+        assert ev("document.querySelector('#lake-add').getBoundingClientRect().bottom")<800,(width,ev("document.querySelector('#lake-add').getBoundingClientRect()"))
     assert not errors,errors
     print('Invalid import, merge, rollback and mock backup OK')
     browser.close()

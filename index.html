@@ -2552,17 +2552,18 @@ textarea.form-input,
 <link id="kp-premium-ui-css" rel="stylesheet" href="assets/kp-premium-ui.css">
 <link id="kp-labels-uniform-css" rel="stylesheet" href="assets/kp-mod-labels-uniform.css">
 <link rel="stylesheet" href="assets/alkony.css">
+<link rel="stylesheet" href="assets/viz.css">
 </head>
 <body>
 <header id="lake-head">
- <button data-go="home" aria-label="Vízparti Napló kezdőlap"><img src="assets/jel.svg" alt="">Vízparti Napló <small style="font:700 12px system-ui;color:#ffab68;letter-spacing:0">V5</small></button>
+ <button data-go="home" aria-label="Vízparti Napló kezdőlap"><img src="assets/jel.svg" alt="">Vízparti Napló <small style="font:700 12px system-ui;color:#ffab68;letter-spacing:0">V6</small></button>
  <button data-go="settings" aria-label="Beállítások"><i class="ti ti-settings"></i></button>
 </header>
 <nav id="lake-tabs" aria-label="Főmenü">
- <button data-go="home"><i class="ti ti-home"></i>Kezdőlap</button>
+ <button data-go="home"><i class="ti ti-home"></i>Parton</button>
  <button data-go="sessions"><i class="ti ti-book"></i>Napló</button>
  <button data-go="spotfinder"><i class="ti ti-map-pin"></i>Helyek</button>
- <button data-go="stats"><i class="ti ti-chart-bar"></i>Statisztika</button>
+
  <button data-go="more" aria-haspopup="dialog"><i class="ti ti-dots"></i>Több</button>
 </nav>
 <dialog id="lake-menu" aria-label="További oldalak">
@@ -2639,6 +2640,8 @@ textarea.form-input,
     <div class="page-content">
 
       <!-- ══ FŐOLDAL ══════════════════════════════════════════ -->
+      <div id="shore-banner"></div><nav id="shore-journal" hidden><button data-go="sessions">Túrák</button><button data-sea="gallery">Fogások</button><button data-go="stats">Statisztika</button><button data-sea="records">Rekordok</button></nav>
+      <div class="page" id="page-shore"></div>
       <div class="page active" id="page-home">
 
         <!-- GPS + IDŐJÁRÁS -->
@@ -3457,7 +3460,11 @@ textarea.form-input,
 
       <!-- ══ BEÁLLÍTÁSOK ═══════════════════════════════════════ -->
       <div class="page" id="page-settings">
-        <h1>Beállítások</h1>
+        <h1>Beállítások</h1><div class="card">
+<label class="lake-setting"><i class="ti ti-sun"></i>Éjszakai nézet<input type="checkbox" id="night"></label>
+<label class="lake-setting"><i class="ti ti-adjustments"></i>Nagyobb gombok<input type="checkbox" id="big"></label>
+<label class="lake-setting">Kezdőlapi sorrend<select id="order"><option value="weather">Időjárás elöl</option><option value="fish">Fogás elöl</option></select></label>
+<button class="lake-setting" data-sea="trash">Kuka és helyreállítás ›</button></div>
         <div class="card">
           <label class="lake-setting"><i class="ti ti-settings"></i>Kevesebb animáció<input type="checkbox" id="lake-motion"></label>
           <label class="lake-setting"><i class="ti ti-cloud"></i>Automatikus időjárás-frissítés<input type="checkbox" id="lake-meteo"></label>
@@ -3470,7 +3477,7 @@ textarea.form-input,
             <div class="section-label">Az alkalmazásról</div>
             <div class="setting-row">
               <div class="setting-icon" style="background:var(--water-bg);color:var(--water)"><i class="ti ti-fish"></i></div>
-              <div class="setting-info"><div class="setting-name">Vízparti Napló</div><div class="setting-sub">2026.12.13 · 5. kiadás · kg, cm</div></div>
+              <div class="setting-info"><div class="setting-name">Vízparti Napló</div><div class="setting-sub">2026.12.14 · 6. kiadás · kg, cm</div></div>
             </div>
             <div class="setting-row">
               <div class="setting-icon" style="background:var(--moss-bg);color:var(--moss)"><i class="ti ti-database"></i></div>
@@ -3482,7 +3489,7 @@ textarea.form-input,
             </div>
             <div class="setting-row">
               <div class="setting-icon fancy-icon" style="background:rgba(122,82,48,0.1);color:var(--bark)"><i class="ti ti-history"></i></div>
-              <div class="setting-info"><div class="setting-name">Verziókövetés</div><div class="setting-sub">v2026.12.13.5</div></div>
+              <div class="setting-info"><div class="setting-name">Verziókövetés</div><div class="setting-sub">v2026.12.14.6</div></div>
             </div>
           </div>
         </div>
@@ -4035,8 +4042,8 @@ textarea.form-input,
 // ═══════════════════════════════════════════════════════════════
 // ADATBÁZIS
 // ═══════════════════════════════════════════════════════════════
-const APP_NAME='KapásPont';
-const APP_VERSION='v2026.12.13.5';
+const APP_NAME='Vízparti Napló';
+const APP_VERSION='v2026.12.14.6';
 const APP_RELEASE='Vízparti Napló';
 const DB_KEY='horgaszpro_v0230';
 const LEGACY_DB_KEYS=['horgaszpro_v1','horgaszpro_v020','horgaszpro_v030','horgaszpro_v040','horgaszpro_v050','horgaszpro_v060','horgaszpro_v061','horgaszpro_v070','horgaszpro_v071','horgaszpro_v080','horgaszpro_v090','horgaszpro_v0100','horgaszpro_v0120','horgaszpro_v0130','horgaszpro_v0140','horgaszpro_v0150','horgaszpro_v0160','horgaszpro_v0170','horgaszpro_v0180','horgaszpro_v0190','horgaszpro_v0200','horgaszpro_v0210','horgaszpro_v0220'];
@@ -4067,6 +4074,13 @@ function getDB(){
   if(!db.baits)db.baits=defaultBaits();
   if(!db.gear)db.gear=defaultGear();
   if(!db.setups)db.setups=defaultSetups();
+  for(const [key,old] of [['inventory','kp_extra_inventory_v1'],['plans','kp_extra_plans_v1']]){
+    if(db[key]===undefined){
+      const items=JSON.parse(localStorage.getItem(old)||'[]');
+      if(!Array.isArray(items))throw Error('Nem olvasható: '+key);
+      db[key]=items;
+    }
+  }
   if(!db.fishImages)db.fishImages={};
   if(!('activeSessionId' in db))db.activeSessionId=null;
   if(!db._meta)db._meta={...db._meta,app:APP_NAME,version:APP_VERSION,release:APP_RELEASE};
@@ -4502,6 +4516,13 @@ function migrateDB(){
   if(!db.baits)db.baits=defaultBaits();
   if(!db.gear)db.gear=defaultGear();
   if(!db.setups)db.setups=defaultSetups();
+  for(const [key,old] of [['inventory','kp_extra_inventory_v1'],['plans','kp_extra_plans_v1']]){
+    if(db[key]===undefined){
+      const items=JSON.parse(localStorage.getItem(old)||'[]');
+      if(!Array.isArray(items))throw Error('Nem olvasható: '+key);
+      db[key]=items;
+    }
+  }
   if(!db.fishImages)db.fishImages={};
   if(!('activeSessionId' in db))db.activeSessionId=null;
   (db.sessions||[]).forEach(s=>{if(!s.events)s.events=[]; if(!s.status)s.status='closed';});
@@ -4914,11 +4935,11 @@ function sessionDurationLabel(s){
 function sessionDurationMinutes(s){
   if(!s || !s.date || !s.startTime)return null;
   const start=new Date(`${s.date}T${s.startTime}`);
-  const end=(s.status==='active'||!s.endTime)?new Date():new Date(`${s.date}T${s.endTime}`);
-  if(Number.isNaN(start.getTime())||Number.isNaN(end.getTime()))return null;
-  let diff=Math.max(0, Math.round((end-start)/60000));
-  if(s.endTime && end<start) diff+=24*60;
-  return diff;
+  if(s.status!=='active'&&!s.endTime)return Number(s.durationMinutes)||null;
+  const end=s.status==='active'?new Date():new Date(`${s.endDate||s.date}T${s.endTime}`);
+  if(!Number.isFinite(+start)||!Number.isFinite(+end))return null;
+  if(!s.endDate&&s.status!=='active'&&end<start)end.setDate(end.getDate()+1);
+  return Math.max(0,Math.round((end-start)/60000));
 }
 
 function openSessionDetail(id){currentSessionDetailId=id;showPage('session-detail');}
@@ -4995,19 +5016,19 @@ function mapPointIcon(type){return ({'Horgászállás':'ti-chair-director','Etet
 function mapPointsHTML(s){
   const pts=s.mapPoints||[];
   if(!pts.length)return '<div class="empty-state" style="padding:18px"><div class="empty-sub">Még nincs külön térképes pont rögzítve ehhez a túrához.</div></div>';
-  return `<div class="map-point-list">${pts.map((p,i)=>`<div class="map-point-item"><div class="map-point-icon"><i class="ti ${mapPointIcon(p.type)}"></i></div><div class="map-point-main"><div class="map-point-title">${escText(p.name||p.type||'Pont')}</div><div class="map-point-meta">${escText(p.type||'Pont')} · ${escText(p.gps||'GPS nincs megadva')}<br>${p.distance?('Távolság: '+escText(p.distance)+' m · '):''}${p.direction?('Dobási irány: '+escText(p.direction)+' · '):''}${p.note?escText(p.note):''}</div><div class="map-point-actions"><button class="mini-btn" onclick="openMapPointModal(${s.id},'${p.id}')"><i class="ti ti-pencil"></i> Szerkesztés</button><button class="mini-btn danger" onclick="deleteMapPoint(${s.id},'${p.id}')"><i class="ti ti-trash"></i> Törlés</button></div></div></div>`).join('')}</div>`;
+  return `<div class="map-point-list">${pts.map((p,i)=>`<div class="map-point-item"><div class="map-point-icon"><i class="ti ${mapPointIcon(p.type)}"></i></div><div class="map-point-main"><div class="map-point-title">${escText(p.name||p.type||'Pont')}</div><div class="map-point-meta">${escText(p.type||'Pont')} · ${escText(p.gps||'GPS nincs megadva')}<br>${p.distance?('Távolság: '+escText(p.distance)+' m · '):''}${p.depth?'Mélység '+escText(p.depth)+' m · ':''}${p.bottom?escText(p.bottom)+' · ':''}${p.direction?('Dobási irány: '+escText(p.direction)+' · '):''}${p.note?escText(p.note):''}</div><div class="map-point-actions"><button class="mini-btn" onclick="openMapPointModal(${escAttr(JSON.stringify(String(s.id)))},${escAttr(JSON.stringify(String(p.id)))})"><i class="ti ti-pencil"></i> Szerkesztés</button><button class="mini-btn danger" onclick="deleteMapPoint(${escAttr(JSON.stringify(String(s.id)))},${escAttr(JSON.stringify(String(p.id)))})"><i class="ti ti-trash"></i> Törlés</button></div></div></div>`).join('')}</div>`;
 }
 function openMapPointModal(sessionId,pointId){
   const s=getSessionById(sessionId); if(!s)return;
   const p=pointId?(s.mapPoints||[]).find(x=>String(x.id)===String(pointId)):{};
   const currentGps=lat&&lon?`${lat}°N, ${lon}°E`:'';
-  openDataModal(pointId?'Térképes pont szerkesztése':'Térképes pont hozzáadása', `<div class="event-form-grid"><div class="form-group"><label class="form-label">Típus</label><select class="form-input" id="mp-type"><option ${p.type==='Horgászállás'?'selected':''}>Horgászállás</option><option ${p.type==='Etetési pont'?'selected':''}>Etetési pont</option><option ${p.type==='Fogási pont'?'selected':''}>Fogási pont</option><option ${p.type==='Akadó / törés'?'selected':''}>Akadó / törés</option><option ${p.type==='Növényzet'?'selected':''}>Növényzet</option><option ${p.type==='Egyéb'?'selected':''}>Egyéb</option></select></div><div class="form-group"><label class="form-label">Név</label><input class="form-input" id="mp-name" value="${escAttr(p.name||'')}" placeholder="pl. Etetés széle"></div><div class="form-group"><label class="form-label">GPS</label><input class="form-input" id="mp-gps" value="${escAttr(p.gps||currentGps||s.gps||'')}" placeholder="47.x, 21.x"></div><div class="form-group"><label class="form-label">Távolság (m)</label><input class="form-input" id="mp-distance" value="${escAttr(p.distance||'')}" placeholder="pl. 22"></div><div class="form-group"><label class="form-label">Dobási irány</label><input class="form-input" id="mp-direction" value="${escAttr(p.direction||'')}" placeholder="pl. nádfal felé"></div></div><div class="form-group"><label class="form-label">Megjegyzés</label><textarea class="form-input" id="mp-note" rows="3">${escText(p.note||'')}</textarea></div><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-secondary" onclick="closeDataModal()"><i class="ti ti-x"></i> Mégsem</button><button class="btn-primary" onclick="saveMapPoint(${sessionId},'${pointId||''}')"><i class="ti ti-device-floppy"></i> Pont mentése</button></div>`);
+  openDataModal(pointId?'Térképes pont szerkesztése':'Térképes pont hozzáadása', `<div class="event-form-grid"><div class="form-group"><label class="form-label">Típus</label><select class="form-input" id="mp-type"><option ${p.type==='Horgászállás'?'selected':''}>Horgászállás</option><option ${p.type==='Etetési pont'?'selected':''}>Etetési pont</option><option ${p.type==='Fogási pont'?'selected':''}>Fogási pont</option><option ${p.type==='Akadó / törés'?'selected':''}>Akadó / törés</option><option ${p.type==='Növényzet'?'selected':''}>Növényzet</option><option ${p.type==='Egyéb'?'selected':''}>Egyéb</option></select></div><div class="form-group"><label class="form-label">Név</label><input class="form-input" id="mp-name" value="${escAttr(p.name||'')}" placeholder="pl. Etetés széle"></div><div class="form-group"><label class="form-label">GPS</label><input class="form-input" id="mp-gps" value="${escAttr(p.gps||currentGps||s.gps||'')}" placeholder="47.x, 21.x"></div><div class="form-group"><label class="form-label">Távolság (m)</label><input class="form-input" id="mp-distance" value="${escAttr(p.distance||'')}" placeholder="pl. 22"></div><div class="form-group"><label class="form-label">Mélység (m)</label><input class="form-input" type="number" step="any" min="0" id="mp-depth" value="${escAttr(p.depth||'')}"></div><div class="form-group"><label class="form-label">Meder típusa</label><input class="form-input" id="mp-bottom" value="${escAttr(p.bottom||'')}"></div><div class="form-group"><label class="form-label">Dobási irány</label><input class="form-input" id="mp-direction" value="${escAttr(p.direction||'')}" placeholder="pl. nádfal felé"></div></div><div class="form-group"><label class="form-label">Megjegyzés</label><textarea class="form-input" id="mp-note" rows="3">${escText(p.note||'')}</textarea></div><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-secondary" onclick="closeDataModal()"><i class="ti ti-x"></i> Mégsem</button><button class="btn-primary" onclick="saveMapPoint(${escAttr(JSON.stringify(String(sessionId)))},'${pointId||''}')"><i class="ti ti-device-floppy"></i> Pont mentése</button></div>`);
 }
 function saveMapPoint(sessionId,pointId){
   const db=getDB(); const s=db.sessions.find(x=>String(x.id)===String(sessionId)); if(!s)return;
   if(!s.mapPoints)s.mapPoints=[];
   const gps=document.getElementById('mp-gps').value.trim(); const p=parseGps(gps);
-  const obj={id:pointId||newId('mp'),type:document.getElementById('mp-type').value,name:document.getElementById('mp-name').value.trim(),gps,lat:p?.lat||null,lon:p?.lon||null,distance:document.getElementById('mp-distance').value.trim(),direction:document.getElementById('mp-direction').value.trim(),note:document.getElementById('mp-note').value.trim()};
+  const obj={id:pointId||newId('mp'),type:document.getElementById('mp-type').value,name:document.getElementById('mp-name').value.trim(),gps,lat:p?.lat||null,lon:p?.lon||null,distance:document.getElementById('mp-distance').value.trim(),depth:document.getElementById('mp-depth').value,bottom:document.getElementById('mp-bottom').value.trim(),direction:document.getElementById('mp-direction').value.trim(),note:document.getElementById('mp-note').value.trim()};
   const idx=s.mapPoints.findIndex(x=>String(x.id)===String(obj.id)); if(idx>=0)s.mapPoints[idx]=obj; else s.mapPoints.push(obj);
   saveDB(db); closeDataModal(); renderSessionDetail(); renderMapPage(); showToast('Térképes pont mentve.');
 }
@@ -5019,16 +5040,17 @@ function deleteMapPoint(sessionId,pointId){
 
 function buildTimeline(s){
   const list=[];
+  (s.rodLog||[]).forEach(e=>list.push({...e,title:e.rod+'. bot · '+e.type,note:e.text,kind:'rod'}));
   (s.events||[]).filter(e=>e.type!=='Fogás').forEach(e=>list.push({...e,kind:'event',eventId:e.id}));
-  (s.catches||[]).forEach((c,idx)=>list.push({id:'catch-'+idx,type:'Fogás',time:c.time||'',title:(c.fish||'Fogás')+' · '+(Number(c.count)||1)+' db',note:[c.bait?'Csali: '+c.bait:'',c.method?'Módszer: '+c.method:'',c.weight?'Súly: '+c.weight+' kg':'',c.length?'Hossz: '+c.length+' cm':'',c.returned===false?'Megtartva':'Visszaengedve',c.note||''].filter(Boolean).join(' · '),photo:c.photo,kind:'catch',catchIndex:idx}));
+  (s.catches||[]).forEach((c,idx)=>list.push({id:'catch-'+idx,type:'Fogás',time:c.time||'',title:(c.fish||'Fogás')+' · '+(Number(c.count)||1)+' db',note:[c.rodName,c.bait?'Csali: '+c.bait:'',c.method?'Módszer: '+c.method:'',c.weight?'Súly: '+c.weight+' kg':'',c.length?'Hossz: '+c.length+' cm':'',c.returned===false?'Megtartva':'Visszaengedve',c.note||''].filter(Boolean).join(' · '),photo:c.photo,kind:'catch',catchIndex:idx}));
   return list.sort((a,b)=>(a.time||'99:99').localeCompare(b.time||'99:99'));
 }
 function eventHTML(e){
   const icon=e.type==='Fogás'?'ti-fish':e.type==='Etetés'?'ti-bowl':e.type==='Csali váltás'?'ti-ripple':e.type==='Módszer váltás'?'ti-replace':e.type==='Időjárás változás'?'ti-cloud':'ti-note';
-  const actions=e.kind==='event'
+  const actions=e.kind==='rod'?'':e.kind==='event'
     ? `<div class="timeline-actions"><button class="timeline-action-btn" onclick="editSessionEvent('${e.eventId}')"><i class="ti ti-pencil"></i> Szerkesztés</button><button class="timeline-action-btn danger" onclick="deleteSessionEvent('${e.eventId}')"><i class="ti ti-trash"></i> Törlés</button></div>`
     : `<div class="timeline-actions"><button class="timeline-action-btn" onclick="editSessionCatch(${e.catchIndex})"><i class="ti ti-pencil"></i> Fogás szerkesztése</button><button class="timeline-action-btn danger" onclick="deleteSessionCatch(${e.catchIndex})"><i class="ti ti-trash"></i> Fogás törlése</button></div>`;
-  return `<div class="timeline-item"><div class="timeline-icon"><i class="ti ${icon}"></i></div><div class="timeline-content"><div class="timeline-title">${e.time||'–'} · ${e.title||e.type}</div><div class="timeline-sub">${e.type||'Esemény'}</div>${e.note?`<div class="timeline-note">${e.note}</div>`:''}${e.photo?`<img src="${e.photo}" style="margin-top:8px;width:100%;max-width:180px;border-radius:12px">`:''}${actions}</div></div>`;
+  return `<div class="timeline-item"><div class="timeline-icon"><i class="ti ${icon}"></i></div><div class="timeline-content"><div class="timeline-title">${e.time||'–'} · ${escAttr(e.title||e.type)}</div><div class="timeline-sub">${e.type||'Esemény'}</div>${e.note?`<div class="timeline-note">${escAttr(e.note)}</div>`:''}${e.photo?`<img src="${e.photo}" style="margin-top:8px;width:100%;max-width:180px;border-radius:12px">`:''}${actions}</div></div>`;
 }
 function recalcSessionTotals(s){
   s.catchCount=(s.catches||[]).reduce((sum,c)=>sum+(Number(c.count)||1),0);
@@ -5057,7 +5079,7 @@ function editSessionCatch(index){
     <div class="form-group"><label class="form-label">Idő</label><input type="time" class="form-input" id="ec-time" value="${c.time||''}"></div>
     <div class="form-group"><label class="form-label">Csali</label><input class="form-input" id="ec-bait" value="${escAttr(c.bait||'')}"></div>
     <div class="form-group"><label class="form-label">Módszer</label><input class="form-input" id="ec-method" value="${escAttr(c.method||'')}"></div>
-    <div class="form-group"><label class="form-label">Súly (kg)</label><input type="number" step="0.1" class="form-input" id="ec-weight" value="${c.weight||''}"></div>
+    <div class="form-group"><label class="form-label">Súly (kg/db)</label><input type="number" step="any" min="0" class="form-input" id="ec-weight" value="${c.weight||''}"></div>
     <div class="form-group"><label class="form-label">Hossz (cm)</label><input type="number" class="form-input" id="ec-length" value="${c.length||''}"></div>
     <div class="form-group"><label class="form-label">Státusz</label><select class="form-input" id="ec-returned"><option value="true" ${c.returned!==false?'selected':''}>Visszaengedve</option><option value="false" ${c.returned===false?'selected':''}>Megtartva</option></select></div>
   </div>
@@ -5089,7 +5111,7 @@ function saveSessionCatch(index){
 function deleteSessionCatch(index){
   const db=getDB(); const s=db.sessions.find(x=>String(x.id)===String(currentSessionDetailId)); if(!s || !s.catches || !s.catches[index])return;
   if(!confirm('Biztosan törlöd ezt a fogást?'))return;
-  s.catches.splice(index,1); recalcSessionTotals(s); saveDB(db); showToast('Fogás törölve.'); renderSessionDetail(); renderActiveSessionHome(); updateHome();
+  shoreTrash(db,{session:s.id,fish:s.catches[index]});s.updatedAt=new Date().toISOString();s.catches.splice(index,1); recalcSessionTotals(s); saveDB(db); showToast('Fogás törölve.'); renderSessionDetail(); renderActiveSessionHome(); updateHome();
 }
 
 function deleteSession(id, fromList){
@@ -5102,6 +5124,7 @@ function deleteSession(id, fromList){
     ? `Ez jelenleg aktív horgászat. Biztosan törlöd?\n\n${label}\n\nA fogások, események és képek is törlődnek.`
     : `Biztosan törlöd ezt a horgászatot?\n\n${label}\n\nA fogások, események és képek is törlődnek.`;
   if(!confirm(msg))return;
+  shoreTrash(db,{trip:s});
   db.sessions=(db.sessions||[]).filter(x=>String(x.id)!==String(id));
   if(String(db.activeSessionId)===String(id))db.activeSessionId=null;
   rebuildLocationStats(db);
@@ -5182,7 +5205,7 @@ function openFeedingEventModal(sessionId){
     <div class="form-group"><label class="form-label">Távolság / zóna</label><input class="form-input" id="feed-zone" placeholder="pl. 18 m / etetés széle"></div>
   </div>
   <div class="form-group"><label class="form-label">Megjegyzés</label><textarea class="form-input" id="feed-note" rows="3" placeholder="pl. kevés pellet, erősen tapad, etetés szélén jött kapás"></textarea></div>
-  <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-secondary" onclick="closeDataModal()"><i class="ti ti-x"></i> Mégsem</button><button class="btn-primary" onclick="saveFeedingEvent(${sessionId})"><i class="ti ti-device-floppy"></i> Etetés mentése</button></div>`);
+  <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-secondary" onclick="closeDataModal()"><i class="ti ti-x"></i> Mégsem</button><button class="btn-primary" onclick="saveFeedingEvent(${escAttr(JSON.stringify(String(sessionId)))})"><i class="ti ti-device-floppy"></i> Etetés mentése</button></div>`);
   updateDatalists();
 }
 function saveFeedingEvent(sessionId){
@@ -5195,6 +5218,7 @@ function saveFeedingEvent(sessionId){
   const parts=[mix?`Keverék: ${mix}`:'',amount?`Mennyiség: ${amount}`:'',zone?`Zóna: ${zone}`:'',note].filter(Boolean);
   s.events.push({id:newId(),type:'Etetés',time:document.getElementById('feed-time').value,title:'Etetés',note:parts.join(' · '),feeding:{mix,amount,zone,note},createdAt:new Date().toISOString()});
   if(!s.feedingLog)s.feedingLog=[];
+  s.feedDue=Number(document.querySelector("#sea-feed")?.value)>0?Date.now()+60000*Number(document.querySelector("#sea-feed").value):null;
   s.feedingLog.push({time:document.getElementById('feed-time').value,mix,amount,zone,note});
   saveDB(db); closeDataModal(); showToast('Etetés mentve.'); renderActiveSessionHome(); renderSessionDetail(); updateHome();
 }
@@ -5257,10 +5281,10 @@ function openEventModal(sessionId,type,eventId){
   if(editingEvent) pendingEventType=editingEvent.type||pendingEventType;
   const body=document.getElementById('event-modal-body');
   document.querySelector('#event-modal .modal-title').textContent=editingEvent?'Esemény szerkesztése':'Esemény hozzáadása';
-  body.innerHTML=`<div class="event-chip-row">${EVENT_TYPES.map(([t,ico])=>`<span class="event-type-chip ${t===pendingEventType?'active':''}" onclick="pendingEventType='${t}';openEventModal(${sessionId},'${t}',${editingEvent?`'${eventId}'`:'null'})"><i class="ti ${ico}"></i>${t}</span>`).join('')}</div>
+  body.innerHTML=`<div class="event-chip-row">${EVENT_TYPES.map(([t,ico])=>`<span class="event-type-chip ${t===pendingEventType?'active':''}" onclick="pendingEventType='${t}';openEventModal(${escAttr(JSON.stringify(String(sessionId)))},'${t}',${editingEvent?`'${eventId}'`:'null'})"><i class="ti ${ico}"></i>${t}</span>`).join('')}</div>
     <div class="event-form-grid"><div class="form-group"><label class="form-label">Időpont</label><input type="time" class="form-input" id="ev-time" value="${editingEvent?.time||new Date().toTimeString().slice(0,5)}"></div><div class="form-group"><label class="form-label">Cím</label><input class="form-input" id="ev-title" value="${escAttr(editingEvent?.title||pendingEventType)}"></div></div>
     <div class="form-group"><label class="form-label">Megjegyzés</label><textarea class="form-input" id="ev-note" rows="4" placeholder="Írd le röviden, mi történt…">${escText(editingEvent?.note||'')}</textarea></div>
-    <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-secondary" onclick="closeEventModal()"><i class="ti ti-x"></i> Mégsem</button><button class="btn-primary" onclick="saveEvent(${sessionId},${editingEvent?`'${eventId}'`:'null'})"><i class="ti ti-device-floppy"></i> ${editingEvent?'Módosítás mentése':'Esemény mentése'}</button></div>`;
+    <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-secondary" onclick="closeEventModal()"><i class="ti ti-x"></i> Mégsem</button><button class="btn-primary" onclick="saveEvent(${escAttr(JSON.stringify(String(sessionId)))},${editingEvent?`'${eventId}'`:'null'})"><i class="ti ti-device-floppy"></i> ${editingEvent?'Módosítás mentése':'Esemény mentése'}</button></div>`;
   document.getElementById('event-modal').classList.add('show');
 }
 function closeEventModal(){const m=document.getElementById('event-modal');if(m){m.classList.remove('show');document.querySelector('#event-modal .modal-title').textContent='Esemény hozzáadása';}}
@@ -5282,9 +5306,9 @@ function setActiveSession(sessionId){
   const target=db.sessions.find(s=>String(s.id)===String(sessionId));
   if(!target)return;
   if(!confirm('Aktívvá teszed ezt a túrát? A jelenlegi aktív horgászat lezárásra kerül.'))return;
-  db.sessions.forEach(s=>{if(s.status==='active'){s.status='closed';s.endTime=s.endTime||new Date().toTimeString().slice(0,5);s.durationMinutes=sessionDurationMinutes(s);}});
+  db.sessions.forEach(s=>{if(s.status==='active'){window.shoreStop?.(s);s.status='closed';s.endDate=new Date().toLocaleDateString('sv-SE');s.endTime=new Date().toTimeString().slice(0,5);s.durationMinutes=sessionDurationMinutes(s);}});
   target.status='active';
-  target.endTime='';
+  target.endDate='';target.endTime='';target.updatedAt=new Date().toISOString();
   target.startTime=target.startTime||new Date().toTimeString().slice(0,5);
   db.activeSessionId=target.id;
   saveDB(db); showToast('Aktív horgászat beállítva.'); renderSessionsList(); renderSessionDetail(); renderActiveSessionHome(); updateHome();
@@ -5293,8 +5317,9 @@ function closeActiveSession(sessionId){
   const db=getDB(); const s=db.sessions.find(x=>String(x.id)===String(sessionId));
   if(!s)return;
   if(!confirm('Lezárod az aktív horgászatot? A befejezési idő automatikusan mentésre kerül.'))return;
+  window.shoreStop?.(s);s.updatedAt=new Date().toISOString();
   s.status='closed';
-  s.endTime=s.endTime||new Date().toTimeString().slice(0,5);
+  s.endDate=new Date().toLocaleDateString('sv-SE');s.endTime=new Date().toTimeString().slice(0,5);
   s.durationMinutes=sessionDurationMinutes(s);
   if(String(db.activeSessionId)===String(sessionId))db.activeSessionId=null;
   saveDB(db); showToast('Horgászat lezárva.'); renderSessionDetail(); renderActiveSessionHome(); renderSessionsList(); updateHome();
@@ -5321,7 +5346,7 @@ function initNewSession(){
     const h=document.getElementById('ns-humidity');if(h&&!h.value)h.value=weatherCache.relative_humidity_2m;
     autoSelectWeatherChip(weatherCache.weather_code);
   }
-  catches=[];renderCatches();
+  catches=[];renderCatches();window.shoreNew?.();
 }
 
 function selChip(el,group){
@@ -5353,14 +5378,14 @@ function addActiveCatch(sessionId){
     <div class="form-group"><label class="form-label">Idő</label><input type="time" class="form-input" id="ac-time" value="${now}"></div>
     <div class="form-group"><label class="form-label">Csali</label><input list="bait-options" class="form-input" id="ac-bait" placeholder="pl. Kukorica"></div>
     <div class="form-group"><label class="form-label">Módszer</label><input class="form-input" id="ac-method" placeholder="pl. Feeder"></div>
-    <div class="form-group"><label class="form-label">Súly (kg/db)</label><input type="number" step="0.01" min="0" class="form-input" id="ac-weight"></div>
-    <div class="form-group"><label class="form-label">Hossz (cm)</label><input type="number" class="form-input" id="ac-length"></div>
+    <div class="form-group"><label class="form-label">Súly (kg/db)</label><input type="number" step="any" min="0" class="form-input" id="ac-weight"></div>
+    <div class="form-group"><label class="form-label">Hossz (cm)</label><input type="number" min="0" step="any" class="form-input" id="ac-length"></div>
     <div class="form-group"><label class="form-label">Státusz</label><select class="form-input" id="ac-returned"><option value="true">Visszaengedve</option><option value="false">Megtartva</option></select></div>
   </div>
   <div class="form-group"><label class="form-label">Megjegyzés</label><textarea class="form-input" id="ac-note" rows="3"></textarea></div>
   <div class="catch-photo-wrap"><div id="ac-photo-prev-wrap"><div class="catch-photo-empty"><i class="ti ti-photo"></i></div></div><div class="catch-photo-actions"><input type="hidden" id="ac-photo" value=""><label class="btn-secondary" style="padding:8px 12px;font-size:12px"><i class="ti ti-photo-plus"></i> Fotókönyvtárból választás<input class="catch-photo-input" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" onchange="handleModalPhoto(this,'activeCatch')"></label><div class="catch-photo-hint">iPhone-on ez a gomb a fotókönyvtár/fájl választást célozza, nem kamerás rögzítést.</div><button class="btn-secondary" style="padding:8px 12px;font-size:12px" onclick="clearCatchModalPhoto('ac')"><i class="ti ti-x"></i> Fotó törlése</button></div></div>
   <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-secondary" onclick="closeDataModal()"><i class="ti ti-x"></i> Mégsem</button><button class="btn-primary" onclick="saveActiveCatch(${escAttr(JSON.stringify(String(sessionId)))})"><i class="ti ti-device-floppy"></i> Fogás mentése</button></div>`);
-  updateDatalists();
+  updateDatalists();window.shoreForm?.(sessionId);
 }
 function saveActiveCatch(sessionId){
   if(!document.getElementById('ac-count').reportValidity())return;
@@ -5369,7 +5394,9 @@ function saveActiveCatch(sessionId){
   const panel=document.getElementById('ac-fish');
   if(!panel||panel.dataset.saved)return;
   s.updatedAt=new Date().toISOString();
+  if(!['ac-weight','ac-length'].every(k=>document.getElementById(k).reportValidity()))return;
   s.catches.push({
+    ...window.shoreCatch?.(s),
     id:crypto.randomUUID?.()||String(Date.now())+'_'+Math.random(),
     createdAt:s.updatedAt,
     fish:document.getElementById('ac-fish').value.trim(),
@@ -5386,6 +5413,7 @@ function saveActiveCatch(sessionId){
   recalcSessionTotals(s);
   rebuildLocationStats(db);
   saveDB(db);
+  window.shoreDraftClear?.('catch-'+sessionId);
   panel.dataset.saved='1';
   closeDataModal();
   showToast('Fogás hozzáadva az aktív horgászathoz.');
@@ -5586,7 +5614,8 @@ function saveSession(asActive=false){
     target:document.getElementById('ns-target').value.trim(),
     company:document.getElementById('ns-company').value,
     startTime:document.getElementById('ns-time').value,
-    endTime:document.getElementById('ns-endtime').value,
+    endTime:asActive?'':document.getElementById('ns-endtime').value,
+    waterTemp:weatherNumber(document.getElementById('ns-watertemp').value),
     waterlevel:document.getElementById('ns-waterlevel').value,
     waterquality:document.getElementById('ns-waterquality').value,
     feedingPoint:document.getElementById('ns-feeding-point')?.value.trim()||'',
@@ -5602,14 +5631,20 @@ function saveSession(asActive=false){
     catchCount:catches.reduce((s,c)=>s+(Number(c.count)||1),0),
     totalWeight:catches.reduce((s,c)=>(s+(parseFloat(c.weight)||0)*(Number(c.count)||1)),0),
   };
+  if(document.querySelector('#ns-location').dataset.chosen===location){
+    session.gps=document.querySelector('#ns-gps').value||null;
+    session.place=null;session.mapPoints=initialMapPointsFromSession(session);
+  }
   const db=getDB();
+  if(asActive&&db.sessions.some(x=>x.status==='active')&&!confirm('Az új túra indításával lezárod a mostanit. Folytatod?'))return;
   if(asActive){
-    db.sessions.forEach(s=>{if(s.status==='active'){s.status='closed';s.endTime=s.endTime||new Date().toTimeString().slice(0,5);s.durationMinutes=sessionDurationMinutes(s);}});
+    db.sessions.forEach(s=>{if(s.status==='active'){window.shoreStop?.(s);s.status='closed';s.endDate=new Date().toLocaleDateString('sv-SE');s.endTime=new Date().toTimeString().slice(0,5);s.durationMinutes=sessionDurationMinutes(s);}});
     db.activeSessionId=session.id;
   }
   db.sessions.unshift(session);
   addOrUpdateLocationFromSession(db,session);
   saveDB(db);
+  window.shoreDraftClear?.('trip');
   showToast(asActive?'Aktív horgászat elindítva.':'Horgászat elmentve.');
   catches=[];
   showPage('home');
@@ -6258,6 +6293,13 @@ function getFishImage(f){
 }
 function saveFishImageRecord(id,record){
   const db=getDB();
+  for(const [key,old] of [['inventory','kp_extra_inventory_v1'],['plans','kp_extra_plans_v1']]){
+    if(db[key]===undefined){
+      const items=JSON.parse(localStorage.getItem(old)||'[]');
+      if(!Array.isArray(items))throw Error('Nem olvasható: '+key);
+      db[key]=items;
+    }
+  }
   if(!db.fishImages)db.fishImages={};
   db.fishImages[id]=record;
   saveDB(db);
@@ -8029,9 +8071,10 @@ function toast(m){showToast(m);}
 <script id="kp-mod-stability-v2" src="assets/kp-mod-stability-v2.js"></script>
 <script id="kp-mod-extra-six" src="assets/kp-mod-extra-six.js"></script>
 <script src="assets/navigation.js"></script>
+<script src="assets/viz.js"></script>
 <script>
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('./sw.js?kiadas=20261213-5',{updateViaCache:'none'})
+  navigator.serviceWorker.register('./sw.js?kiadas=20261214-6',{updateViaCache:'none'})
     .catch(error=>console.warn('Offline indítás nem elérhető',error));
 }
 </script>

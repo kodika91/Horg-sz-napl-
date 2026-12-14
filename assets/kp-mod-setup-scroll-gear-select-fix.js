@@ -76,7 +76,7 @@ function enhanceSelectors(root=document){
   if((!Array.isArray(db.gear)||!db.gear.length)&&(!Array.isArray(db.baits)||!db.baits.length))return;
   FIELDS.forEach(field=>{
     findControls(root,field).forEach(input=>{
-      if(!input || input.dataset.kpGearSelectEnhanced==='1')return;
+      if(!input || input.closest('#sea-form') || input.id.startsWith('sea-') || input.id.startsWith('ac-') || input.id.startsWith('ec-') || input.dataset.kpGearSelectEnhanced==='1')return;
       const opts=listOptions(field,input.value||'');
       if(!opts.count)return;
       const select=document.createElement('select');

@@ -13,7 +13,7 @@ body{margin:0;min-height:100svh;display:grid;place-items:center;background:#0b14
 <script>
 (async()=>{
  const sw=navigator.serviceWorker;
- const version='20261213-5';
+ const version='20261214-6';
  const start=new URL('./?v='+version,location.href);
  const fail=()=>{
    document.getElementById('status').textContent='A frissítés nem fejeződött be. Ellenőrizd az internetkapcsolatot, majd próbáld újra Safariban.';
@@ -26,7 +26,7 @@ body{margin:0;min-height:100svh;display:grid;place-items:center;background:#0b14
      for(;;){
        if(!registration.installing&&!registration.waiting&&registration.active?.state==='activated'&&sw.controller===registration.active){
          const response=await fetch('./index.html',{cache:'no-store'});
-         if(response.ok&&(await response.text()).match(/>V[0-9]+<\/small>/))break;
+         if(response.ok&&(await response.text()).match(/>V(?:[6-9]|[1-9][0-9]+)<\/small>/))break;
          if(registration.active.scriptURL.includes(version))throw Error('Verzióeltérés');
        }
        await new Promise(resolve=>setTimeout(resolve,200));

@@ -40,7 +40,7 @@ function check(c){
 }
 function label(d){
   const n=counts(d);
-  return n.sessions+' túra · '+n.catches+' fogás · '+n.locations+' helyszín';
+  return n.sessions+' túra · '+n.catches+' fogás · '+n.locations+' helyszín · '+arr(d.sessions).flatMap(s=>arr(s.catches)).filter(c=>c.photo).length+' fotó';
 }
 window.kpRecoverySummary=function(){
   document.getElementById('local-counts').textContent=label(getDB());
@@ -49,11 +49,11 @@ window.kpRecoverySummary=function(){
   if(remote.dataset.repo!==[c.owner,c.repo,c.branch,c.root,!!c.token].join('/')){
     remote.dataset.repo=[c.owner,c.repo,c.branch,c.root,!!c.token].join('/');
     remote.textContent=c.token?'Betöltéskor ellenőrizzük':'Kapcsolat szükséges';
-    document.getElementById('restore-message').textContent=c.token?'A betöltéshez nyomd meg a narancssárga gombot.':'Ha nincs beállított kapcsolatod, a letöltött JSON-fájlt is használhatod.';
+    document.getElementById('restore-message').textContent=c.token?'A betöltéshez nyomd meg a sárga gombot.':'Ha nincs beállított kapcsolatod, a letöltött JSON-fájlt is használhatod.';
   }
 };
 function refresh(){['updateHome','renderSpotFinder','renderSessionsList','renderStorageOverview','renderActiveSessionHome','renderLocations','renderSettings'].forEach(fn=>{try{window[fn]&&window[fn]()}catch(e){}})}
-const lists=['sessions','locations','scoutSpots','baits','gear','setups'];
+const lists=['sessions','locations','scoutSpots','baits','gear','setups','expenses','goals','inventory','plans'];
 function validate(data){
   if(!data || !lists.some(k=>Array.isArray(data[k])))throw new Error('Ismeretlen naplóformátum.');
   for(const key of lists){
@@ -99,10 +99,11 @@ function mergeSession(localSession,remoteSession){
   const winner=remoteNewer?rs:ls;
   let out={...(remoteNewer?ls:rs)};
   for(const k of Object.keys(winner)){const v=winner[k];if(v!==null&&v!==undefined&&v!=='')out[k]=v;}
-  ['catches','fogások','fogasok','events','notes','photos','images','mapPoints'].forEach(function(name){
+  ['catches','fogások','fogasok','events','notes','photos','images','mapPoints','casts','rodLog'].forEach(function(name){
     const l=arr(ls[name]),r=arr(rs[name]);   // belső listák MINDIG uniózva (semmi nem vész el)
     if(l.length||r.length){
       if(name==='catches'||name==='fogások'||name==='fogasok')out[name]=mergeCatchArray(l,r,'session-inner:'+name);
+      else if(name==='casts')out[name]=mergeArray(remoteNewer?r:l,remoteNewer?l:r,'session-inner:'+name);
       else out[name]=mergeArray(l,r,'session-inner:'+name);
     }
   });
@@ -123,7 +124,14 @@ function mergeDB(local,remote,source){
   if(remote.deletedSpotLocationIds)result.deletedSpotLocationIds=[...new Set([...arr(local.deletedSpotLocationIds),...arr(remote.deletedSpotLocationIds)])];
   for(const key of lists.slice(1))result[key]=mergeArrayWithPhotoFix(local[key],remote[key],key);
   const active=local.activeSessionId??remote.activeSessionId;
-  result.activeSessionId=result.sessions.some(s=>String(s.id)===String(active))?active:null;
+  for(const session of result.sessions){
+    const live=new Set();
+    for(const rod of [...arr(session.casts)].sort((a,b)=>b.start-a.start)){
+      if(!rod.end&&(live.has(rod.rod)||session.status!=='active'))rod.end=rod.start;
+      live.add(rod.rod);
+    }
+  }
+  result.activeSessionId=result.sessions.some(s=>s.status==='active'&&String(s.id)===String(active))?active:null;
   result._meta={...local._meta,restoredAt:new Date().toISOString(),source};
   return window.kpNormalizeLog(result);
 }
@@ -180,7 +188,7 @@ window.githubSyncNow=function(auto=false){
     const latest=fpath(c,'latest/full_backup_latest.json'),manifest=fpath(c,'manifest.json');
     const [old,meta]=await Promise.all([read(c,latest),read(c,manifest)]);
     const exported=new Date().toISOString();
-    const backup={...local,schemaVersion:5,backupType:'github-sync-full',app:'KapásPont',appVersion:'v42',exported};
+    const backup={...local,schemaVersion:5,backupType:'github-sync-full',app:'KapásPont',appVersion:'V6',exported};
     const bp=fpath(c,'backups/full_backup_'+exported.replace(/[:.]/g,'-')+'_'+Math.random().toString(36).slice(2,9)+'.json');
     await put(c,bp,backup);
     if(old&&!local.sessions.length){
@@ -225,11 +233,14 @@ async function restore(data,path,ask=true){
   const local=getDB(),lc=counts(local),rc=counts(remote);
   if(!meaningful(remote))throw new Error('A kiválasztott mentés üres.');
   if(path!=='file-import')document.getElementById('remote-counts').textContent=label(remote);
-  if(ask&&!confirm('Összevonod a naplókat?\nHelyi: '+lc.sessions+' túra, '+lc.catches+' fogás\nMentés: '+rc.sessions+' túra, '+rc.catches+' fogás')){
+  const merged=mergeDB(local,remote,path);
+  const mc=counts(merged);
+  const photos=d=>arr(d.sessions).flatMap(s=>arr(s.catches)).filter(c=>c.photo).length;
+  const difference='Új túrák: '+(mc.sessions-lc.sessions)+' · Fogásszám változása: '+(mc.catches-lc.catches)+' · Fotók változása: '+(photos(merged)-photos(local));
+  if(ask&&!confirm('Összevonod a naplókat?\nHelyi: '+lc.sessions+' túra, '+lc.catches+' fogás\nMentés: '+rc.sessions+' túra, '+rc.catches+' fogás\n'+difference)){
     status('Visszatöltés megszakítva.','ok');return false;
   }
   const raw=localStorage.getItem(DB_KEY);
-  const merged=mergeDB(local,remote,path);
   const slim=window.kpSlimDbForStorage(merged);
   await window.kpPhotosReady();
   if(localStorage.getItem(DB_KEY)!==raw)throw new Error('A napló közben megváltozott. Próbáld újra.');

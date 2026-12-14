@@ -1,0 +1,86 @@
+"""Integration test for the Parton interface with an isolated Chromium profile."""
+from pathlib import Path
+exec(Path('tests/naplo.py').read_text().split("    assert ev('FISH_DB.length')")[0]+"""
+    p.set_default_timeout(4000)
+    p.on('dialog',lambda msg:msg.accept())
+    p.on('pageerror',lambda e: print('JS error',e))
+    def click(key):p.locator('[data-sea="'+key+'"]:visible').first.click()
+    def more(key):
+        p.click('#lake-tabs [data-go=more]')
+        p.click('#lake-menu [data-sea="'+key+'"]')
+    def snap(key):p.screenshot(path='/tmp/viz'+key+'.png')
+    def save():p.click('#sea-form .gold')
+    def trip():return ev('getDB().sessions[0]')
+    snap('0')
+    p.click('#lake-add')
+    p.fill('#ns-location','Tisza-tó')
+    p.reload()
+    p.click('#lake-add')
+    p.click('.wave-draft')
+    assert p.input_value('#ns-location')=='Tisza-tó'
+    p.click('.trip-start')
+    click('rods')
+    for n,bait in [('1','Kukorica'),('2','Bojli')]:
+        click('config'+n)
+        p.fill('#sea-rod','Bot '+n)
+        p.fill('#sea-bait',bait)
+        save()
+    assert len(trip()['casts'])==2
+    snap('1')
+    click('miss2')
+    save()
+    click('fish1')
+    assert p.input_value('#ac-bait')=='Kukorica'
+    p.wait_for_timeout(650)
+    assert p.locator('#sea-select option').count()==3
+    p.click('[data-species=Ponty]')
+    assert p.input_value('#ac-fish')=='Ponty'
+    p.fill('#ac-weight','3.6')
+    snap('2')
+    p.click('#modal-body button:has-text("Fogás mentése")')
+    p.wait_for_timeout(450)
+    assert trip()['catches'][0]['rod']==1
+    click('recast1')
+    click('stop2')
+    assert len([r for r in trip()['casts'] if not r['end']])==1
+    click('log')
+    snap('3')
+    assert 'Üres kapás' in p.inner_text('#page-shore')
+    print('Draft, rods, catch and log OK')
+    p.click('#lake-tabs [data-go=sessions]')
+    click('gallery')
+    snap('4')
+    click('records')
+    assert '3,6 kg' in p.inner_text('#page-shore')
+    click('goal')
+    p.fill('#sea-goal','18')
+    save()
+    more('cost')
+    click('expense')
+    p.fill('#sea-amount','4500')
+    save()
+    assert ev('getDB().expenses[0].amount')==4500
+    more('insight')
+    assert 'Kukorica' in p.inner_text('#advice')
+    snap('5')
+    more('plan')
+    assert p.locator('#padd').is_visible()
+    p.fill('#pdate','2027-01-21')
+    p.fill('#pwater','Tisza')
+    p.click('#padd')
+    p.locator('[data-plan]').first.check()
+    assert ev('getDB().plans[0].packed.length')==1
+    more('setup')
+    print('Sets',p.inner_text('#gear-list')[:55])
+    p.click('#lake-tabs [data-go=home]')
+    snap('6')
+    click('end')
+    assert trip()['status']=='closed' and all(x['end'] for x in trip()['casts'])
+    ev('deleteSession(getDB().sessions[0].id,false)')
+    more('trash')
+    click('restore:0')
+    assert trip()['catches'][0]['rod']==1
+    print('Records, costs, summary, close and trash OK')
+    assert not errors,errors
+    browser.close()
+""")

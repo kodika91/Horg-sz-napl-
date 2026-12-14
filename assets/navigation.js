@@ -1,17 +1,14 @@
 (()=>{
   if(window.L)L.Icon.Default.imagePath='assets/';
   const menu=document.querySelector('#lake-menu');
-  const pages=[
-    ['new-session','circle-plus','Új túra'],['map','map','Térkép'],
-    ['locations','map-pin','Helyszínek'],['gear','backpack','Felszerelés'],
-    ['baits','ripple','Csalik'],['fish','fish','Halfajok'],
-    ['extra-six','sparkles','Extrák'],['export','download','Adatkezelés'],
-    ['github-sync','cloud-upload','GitHub-mentés'],['settings','settings','Beállítások']
+  const groups=[
+   ['Horgászat',[['new-session','circle-plus','Új túra'],['@rods','clock-play','Botjaim'],['map','map','Térkép'],['locations','map-pin','Helyszínek']]],
+   ['Felszerelés',[['gear','backpack','Horgászláda'],['baits','ripple','Csalik'],['@setup','adjustments','Összeállítások'],['@inventory','archive','Készlet']]],
+   ['Tervezés és napló',[['@plan','calendar','Túraterv'],['fish','fish','Halfajok'],['@care','fish-hook','Halvédelem'],['@insight','chart-line','Mit javasol a naplóm?'],['@cost','notebook','Költségek'],['extra-six','sparkles','Extrák és túrajelentés']]],
+   ['Rendszer',[['github-sync','cloud-upload','Mentés és visszaállítás'],['export','download','Adatkezelés'],['@trash','trash','Kuka'],['settings','settings','Beállítások']]]
   ];
-  menu.querySelector('section').innerHTML=[
-    ['Horgászat',pages.slice(0,3)],['Gyűjtemény',pages.slice(3,7)],['Rendszer',pages.slice(7)]
-  ].map(([heading,items])=>'<h3>'+heading+'</h3>'+items.map(([id,icon,label])=>
-    '<button data-go="'+id+'"><i class="ti ti-'+icon+'"></i>'+label+'<i class="ti ti-chevron-right"></i></button>').join('')).join('');
+  menu.querySelector('section').innerHTML=groups.map(([heading,items])=>'<h3>'+heading+'</h3>'+items.map(([id,icon,label])=>
+    '<button '+(id.startsWith('@')?'data-sea="'+id.slice(1):'data-go="'+id)+'"><i class="ti ti-'+icon+'"></i>'+label+'<i class="ti ti-chevron-right"></i></button>').join('')).join('');
   const motion=document.querySelector('#lake-motion'),meteo=document.querySelector('#lake-meteo');
   motion.checked=localStorage.getItem('lake-motion')==='off';
   meteo.checked=localStorage.getItem('lake-meteo')!=='off';
@@ -81,7 +78,7 @@
   };
   function highlight(){
     let id=document.querySelector('.page.active')?.id.slice(5);
-    if(id==='session-detail')id='sessions';
+    if(id==='session-detail'||id==='stats')id='sessions';
     if(!['home','sessions','spotfinder','stats'].includes(id))id='more';
     document.querySelectorAll('#lake-tabs button').forEach(button=>{
       if(button.dataset.go===id)button.setAttribute('aria-current','page');

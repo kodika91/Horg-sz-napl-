@@ -1,0 +1,113 @@
+:root{--accent:#ffda22;--lake:#003336;--panel:#06474b;--stroke:#46878a;--fog:#bde3e1;--deep:#002f32;--shine:linear-gradient(180deg,#ffe83b,#ffc80e)}
+html body,body .page-content,body .main-area{background:var(--lake)!important;color:white!important}
+body.sea-night{--lake:#001a20;--panel:#032930;--stroke:#316169;--accent:#eabe48;--shine:linear-gradient(#efcd66,#e2ae2d)}
+body.sea-night #lake-head,body.sea-night #shore-banner,body.sea-night .lake-first{filter:brightness(.77)}
+body.sea-big button,body.sea-big input:not([type=checkbox],[type=hidden]),body.sea-big select{min-height:56px!important;font-size:17px!important}
+body.sea-big #lake-tabs button{font-size:14px!important}
+html body #lake-head{position:relative;z-index:5;height:66px;padding:12px 16px 8px;text-shadow:0 2px 6px #002b39}
+#lake-head button:first-child{font-size:clamp(18px,5vw,25px);text-shadow:0 2px 6px #003342}
+#lake-head button small{color:#ffeb75!important}
+#lake-head button:last-child{border:0;font-size:29px;filter:drop-shadow(0 1px 5px #003540)}
+#lake-tabs{background:#00373afa;border-color:#509497;color:white}
+#lake-tabs button{color:#f5ffff}
+#lake-menu{background:linear-gradient(#0029364a,#003336 155px),url(ponty.webp) center 55%/cover;color:white}
+#lake-menu section button{min-height:50px;border:1px solid var(--stroke);border-radius:13px;font-size:16px;background:#023e41ee}
+#lake-menu h3{color:#ffed93!important}
+html body .page,html body #data-modal{--bark:#fff;--muted:var(--fog);--water:var(--accent);--earth:#ffdd53;--surface:var(--panel);--cream:#05464a;--border:var(--stroke);--border2:var(--stroke);font-family:system-ui,-apple-system,sans-serif}
+body .page-content{padding-top:0!important}
+#shore-banner{position:relative;height:clamp(180px,54vw,250px);margin:-66px -14px 14px;padding:65px 16px 0;font:850 clamp(31px,8.5vw,48px)/1.15 system-ui;letter-spacing:-1.3px;text-align:center;text-shadow:0 2px 14px #002735;background:linear-gradient(#00324569,transparent 71%,var(--lake)),url(part.webp) center/cover}
+#shore-banner:empty,[hidden].wave-item,#shore-journal[hidden],#shore-alert[hidden]{display:none!important}
+#shore-alert{position:fixed;z-index:930;top:6px;left:8%;width:84%;padding:12px;font-weight:bold;background:#ffda22;border-radius:20px;color:#093231}
+#shore-journal{display:flex;gap:3px;margin:12px auto;max-width:760px;padding:3px;background:#002729;border:1px solid #65acae;border-radius:15px}
+#shore-journal button{border:none;background:none;flex:1;padding:4px 2px;min-height:44px;font:700 clamp(11px,3.35vw,16px) system-ui;color:white;border-radius:12px}
+#shore-journal .chosen,html body .page.active .chosen{background:var(--shine)!important;color:#003134!important}
+#page-home .lake-first{position:relative}
+html body #page-home .lake-cover{justify-content:flex-start;align-items:center;margin:-66px -14px 0;width:calc(100% + 28px);min-height:clamp(352px,100vw,520px);border-radius:0;background:linear-gradient(#02304765,transparent 40%,transparent 68%,var(--lake) 93%),url(ponty.webp) center top/100% auto no-repeat;box-shadow:none;padding:66px 14px 8px;gap:4px;text-align:center}
+#page-home .lake-cover strong{font:850 clamp(28px,8vw,42px)/1.1 system-ui;letter-spacing:-1px;text-shadow:0 1px 8px #003642}
+.surface-temp{font-size:15px;font-weight:700;text-shadow:0 1px 5px #002b40;background:#002f448c;padding:4px 12px;border-radius:25px}
+#page-home .lake-chip{margin:auto 0 0;background:#003539d4;border:1px solid #98d7d4;text-transform:none;font-size:15px;letter-spacing:.1px}
+#page-home .lake-chip:before{background:#6beb62}
+#page-home .lake-values{margin-top:5px;font-weight:600;color:#c5eae8}
+#page-home .lake-values b{color:#fff;font-size:clamp(19px,5.4vw,27px)}
+#page-home #lake-add,html body .page.active :is(.btn-primary,.kpbm-new,.kpgm-new,.chip.active,.kpl-tab.active,.kp-btn:not(.kp-btn2),.kpgm-tabs button.active,.kpbm-tabs button.active,.gold),html body #data-modal :is(.btn-primary,.gold),body .wave-action.gold{background:var(--shine)!important;color:#002f32!important;border:0!important;font-weight:800;box-shadow:0 6px 16px #00161d42}
+#page-home #lake-add{margin-top:10px;font-size:21px}
+#page-home .shore-fast,.wave-row{display:flex;gap:8px;margin:8px 0}
+#page-home .shore-fast button,.wave-row>*{flex:1;min-width:0}
+#page-home .shore-fast button{background:var(--panel);border:1px solid #71abad;border-radius:15px;font-size:15px;font-weight:650;flex-direction:column;gap:3px;min-height:54px}
+#page-home .shore-fast button i{color:var(--accent);font-size:23px}
+#page-home .shore-fast:last-child button{border:none;background:none;min-height:41px;text-decoration:underline}
+#page-home .lake-dash{gap:10px}
+#page-home .lake-second{gap:12px}
+#page-home :is(.lake-recent,.lake-weather,.lake-info,.recover-log,.kp-auto-backup,.kph-card,.kph-hour,.kph-day-row){background:var(--panel)!important;border-color:var(--stroke)!important}
+#page-home .lake-recent img{object-fit:contain}
+#page-home #forecast-grid{overflow:auto;display:flex}
+.pressure-line{height:80px;display:flex;gap:1px;align-items:end}
+.pressure-line i{flex:1;background:var(--accent)}
+html body .page.active :is(.card,.kpl-panel,.kpj-panel,.kpj-trip,.kpj-detail,.kpst-card,.kpst-filter,.kpst-kpi,.kpst-side section,.kpj-stat,.kpl-stat,.kpl-place,.kpl-detail,.kpgm-card,.kpbm-card,.kpbm-hero,.kpgm-hero,.kpfish-card,.github-card,.github-panel,.github-state,.kp-card,.kp-ss-field,.trip-options,.lake-filters,.timeline-card,.loc-card,.detail-mode-panel,.lake-tiles button,.storage-overview,.io-card,.storage-metric,.kpgm-mini,.kpbm-mini,.kpbm-stats>div,.restore-card),html body #data-modal :is(.modal-head,.modal-card,.modal-body),html body #event-modal .modal-card,body #kpfish-modal .kpfish-detail{background:var(--panel)!important;border-color:var(--stroke)!important;color:white!important}
+html body :is(.page.active,#data-modal,#event-modal) :is(input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=hidden]),textarea,select,.form-input,.kpgm-search,.kpbm-search,.btn-secondary,.kpbm-filter,.kpgm-filter,.chip:not(.active),.lake-catch,.kpgm-card-actions button,.kpbm-card-actions button,.kp-btn2,.kp-ss-secondary,.kpl-tab:not(.active),.kpgm-tabs button:not(.active),.kpbm-tabs button:not(.active),.kpfish-tabs button:not(.active),.lake-step button){background:#002f33!important;border-color:#508e90!important;color:#fff!important;min-width:0}
+html body :is(.page.active,#data-modal) :is(input,textarea)::placeholder{color:#aecfce!important}
+html body :is(.page.active,#data-modal) :is(.form-label,.setting-name,.kpj-main h3,.modal-title,.loc-name,.section-label,.kpfish-head h3,.kpbm-name,.kpgm-title){color:#fff!important}
+html body #page-stats .kpst-rank .bar i,.lake-bars i{background:var(--shine)!important}
+body .page.active h1,body .page.active :is(.kpj-sub,.kpl-sub,.kp-extra>h2){display:none}
+html body .page.active :is(.kpbm-img,.kpbm-noimg,.kpgm-thumb,.setting-row,.kpfish-mark){background-color:#003338!important}
+#page-shore,.wave-quick{max-width:760px;margin:auto}
+#page-shore h2,.wave-quick h2{font-size:21px;margin:6px 0 12px}
+.sea-card,.wave-item,button.wave-action,.species button{background:var(--panel);border:1px solid #61a1a1;color:#fff;border-radius:17px;padding:14px;margin:10px 0;overflow-wrap:anywhere}
+button.wave-action,.wave-item,.species button{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;font:700 16px system-ui;line-height:1.3;min-height:48px;cursor:pointer}
+.wave-row button.wave-action{margin:0;padding:10px 5px;font-size:15px}
+.wave-item{justify-content:space-between;text-align:left;gap:12px}
+.wave-item span{flex:1}
+.wave-item img{width:26%;max-height:86px;object-fit:contain;border-radius:12px}
+.wave-item small{display:block;color:var(--fog);font-size:13px;margin-top:3px}
+.sea-card :is(h2,h3,b),.wave-item i,.due,.wave-action:not(.gold) i{color:var(--accent)}
+.sea-card p{margin:8px 0;font-size:15px}
+.sea-card em{display:inline-grid;place-items:center;border:2px solid currentColor;width:36px;height:36px;border-radius:50%;font-style:normal}
+.sea-pair,.wave-field{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.wave-field{margin:12px 0;font:650 15px system-ui}
+.wave-field :is(input,select),.wave-search{border-radius:12px;width:60%;padding:10px;min-height:46px;font-size:16px;border:1px solid}
+.wave-search{width:100%}
+.species button{padding:5px;font-size:13px;flex-direction:column}
+.species img{width:100%;height:50px;object-fit:contain;border-radius:8px}
+body button:active{transform:scale(.975)}
+body button:focus-visible{outline:3px solid #fcdf53;outline-offset:2px}
+@media(min-width:901px){
+ html body #page-home .lake-cover{margin:0;width:100%;border-radius:22px;min-height:clamp(400px,42vw,515px);padding-top:22px}
+ #lake-head{background:#003639;border-radius:20px}
+ #shore-banner{margin-top:0;border-radius:18px;padding-top:40px}
+ #lake-tabs{background:none}
+}
+@media(max-width:900px){
+ #page-home .lake-first{max-width:520px;width:100%;margin:auto}
+ #page-home .lake-second{max-width:520px;width:100%;margin:auto}
+}
+@media(prefers-reduced-motion:no-preference){
+body:not(.lake-still) .lake-cover:after{content:'';position:absolute;inset:43% 5% 21%;pointer-events:none;background:radial-gradient(circle at 8% 62%,#dcffff99 1px,transparent 3px),radial-gradient(circle at 92% 38%,#dcffffaa 2px,transparent 4px),radial-gradient(circle at 94% 51%,#dcffffcc 1px,transparent 2px);animation:bubbles 5s infinite ease-out}
+@keyframes bubbles{0%{opacity:0;transform:translateY(25px)}45%{opacity:1}100%{opacity:0;transform:translateY(-25px)}}
+}
+#page-gear .kpgm-tabs{display:flex!important;overflow-x:auto!important;gap:8px;flex-wrap:nowrap!important;padding:4px 0}
+#page-gear .kpgm-tabs button{flex:0 0 auto!important;min-width:max-content!important;white-space:nowrap;min-height:44px}
+#lake-menu>div{background:transparent!important}
+#lake-menu h3{margin:12px 0 5px}
+#lake-menu section button{min-height:46px!important}
+#page-home img[hidden],.species img[hidden],.wave-item img[hidden]{display:none!important}
+#page-home .lake-cover{overflow:hidden}
+#page-home .lake-recent span{min-width:0}
+#page-home .lake-recent b{overflow-wrap:anywhere}
+@media(min-width:960px){#lake-head{pointer-events:none}#lake-head button{pointer-events:auto}#lake-tabs{left:calc(50% - 180px);width:470px}}
+@media(max-width:959px){#lake-head{background:transparent}#lake-tabs{background:#00373afa}}
+.wind-marker{background:#00383cd9;color:white;font:600 13px system-ui;border-radius:20px;padding:8px}
+.wind-marker b{font-size:20px;color:#ffdd31}
+html body #data-modal .catch-save{position:sticky;bottom:-1px;background:var(--panel);padding:10px 0 calc(10px + env(safe-area-inset-bottom));z-index:5}
+#data-modal .catch-save button{min-height:48px;flex:auto;justify-content:center}
+#data-modal .modal-title{font:800 21px system-ui}
+#modal-body .event-form-grid .form-group{margin-bottom:0}
+#page-home .recover-log,#page-home .lake-weather i{color:var(--accent)!important}
+@media(max-width:959px){
+ html body #lake-head{position:absolute;top:0;width:100%;left:0;padding:7px 15px;height:58px}
+ html body #page-home .lake-cover{margin:0;width:100%;border-radius:0;padding-top:58px;min-height:clamp(355px,105vw,555px)}
+ html body #page-home .lake-first{width:calc(100% + 28px);margin:0 -14px;padding:0 0 4px;max-width:none}
+ html body #page-home #lake-add,html body #page-home .shore-fast{width:calc(100% - 28px);margin-left:14px}
+ #shore-banner{margin-top:0;padding-top:62px}
+ html body #page-home.active,.page-content,.main-area{overflow:visible!important}
+}
+@media(min-width:535px) and (max-width:959px){html body #page-home .lake-cover{background-size:cover,auto 100%;min-height:455px}}
